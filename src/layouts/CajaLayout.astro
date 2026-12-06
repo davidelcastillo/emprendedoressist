@@ -1,0 +1,52 @@
+---
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/components.css';
+import Icono from '../components/Icono.astro';
+import { marca } from '../data/marca';
+import { sesion } from '../data/sesion';
+
+interface Props {
+  titulo: string;
+  /** Href del botón "volver" del header. */
+  volver?: string;
+}
+
+const { titulo, volver = '/caja' } = Astro.props;
+const usuario = sesion.caja;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{`${titulo} · Caja · ${marca.nombre}`}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&family=Work+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="caja">
+    <header class="caja-head">
+      <a class="icon-btn" href={volver} aria-label="Volver">
+        <Icono nombre="volver" tamano={22} />
+      </a>
+      <div class="caja-turno">
+        <b>Turno de {usuario.nombre}</b>
+        <small>{usuario.detalle}</small>
+      </div>
+      <span class="estado ok">Abierto</span>
+    </header>
+
+    <main class="caja-main">
+      <slot />
+    </main>
+
+    <p class="cambio-rol">
+      <a class="link-sutil" href="/">Cambiar de rol (demo)</a>
+    </p>
+  </body>
+</html>

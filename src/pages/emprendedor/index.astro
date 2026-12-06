@@ -1,0 +1,90 @@
+---
+import AppLayout from '../../layouts/AppLayout.astro';
+import { emprendedores, fechaCorta, metricasEmprendedor, nivelStock, pesos, productosDe, ultimasVentasDe } from '../../data/datos';
+
+const emp = emprendedores[0]; // usuario de la demo: Malena Quiroga
+const metricas = metricasEmprendedor(emp.id);
+const propios = productosDe(emp.id);
+const reposicion = propios.filter((p) => ['warn', 'bad'].includes(nivelStock(p).clase));
+const ultimas = ultimasVentasDe(emp.id);
+const nombrePila = emp.responsable.split(' ')[0];
+---
+
+<AppLayout
+  rol="emprendedor"
+  activo="/emprendedor"
+  titulo={`Hola, ${nombrePila} ♡`}
+  subtitulo={emp.nombre}
+  fab={{ label: 'Nuevo producto', href: '/emprendedor/productos/nuevo' }}
+>
+  <span class="ejemplo">Datos de ejemplo</span>
+
+  <section class="kpis" aria-label="Resumen del mes">
+    <div class="panel kpi">
+      <span>Productos activos</span>
+      <strong>{metricas.activos}</strong>
+      <small>{emp.rubro}</small>
+    </div>
+    <div class="panel kpi">
+      <span>Stock bajo</span>
+      <strong class={metricas.stockBajo > 0 ? 'rojo' : ''}>{metricas.stockBajo}</strong>
+      <small>Productos que necesitan reposición</small>
+    </div>
+    <div class="panel kpi">
+      <span>Vendidos este mes</span>
+      <strong>{metricas.unidadesVendidas}</strong>
+      <small>Unidades en el local</small>
+    </div>
+    <div class="panel kpi">
+      <span>A cobrar este mes</span>
+      <strong>{pesos(metricas.totalVendido)}</strong>
+      <small>El alquiler se cobra aparte</small>
+    </div>
+  </section>
+
+  <div class="dos">
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Necesitan reposición</h2>
+        <a href="/emprendedor/productos">Ver productos</a>
+      </div>
+      {
+        reposicion.length === 0 ? (
+          <p class="ticket-vacio">Todo con stock. Buen trabajo.</p>
+        ) : (
+          reposicion.map((p) => (
+            <div class="lista-item">
+              <span class="mini ph" aria-hidden="true">{emp.prefijo}</span>
+              <span class="txt">
+                <strong>{p.nombre}</strong>
+                <small>{p.sku} · quedan {p.stock}</small>
+              </span>
+              <span class={`estado ${nivelStock(p).clase}`}>{nivelStock(p).texto}</span>
+            </div>
+          ))
+        )
+      }
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Últimas ventas en el local</h2>
+        <a href="/emprendedor/ventas">Mis ventas</a>
+      </div>
+      {
+        ultimas.map((v) => (
+          <div class="lista-item">
+            <span class="mini ph" aria-hidden="true">{emp.prefijo}</span>
+            <span class="txt">
+              <strong>{v.producto.nombre}</strong>
+              <small>
+                {v.linea.cantidad} × {pesos(v.linea.precio)} · {fechaCorta(v.ticket.fecha)}
+              </small>
+            </span>
+            <span class="cant">{pesos(v.linea.cantidad * v.linea.precio)}</span>
+          </div>
+        ))
+      }
+    </section>
+  </div>
+</AppLayout>

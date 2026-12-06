@@ -1,0 +1,25 @@
+---
+// Íconos SVG inline estilo Feather/Lucide (STYLE.md §5.1).
+import { iconos, type IconoNombre } from './iconos';
+
+interface Props {
+  nombre: IconoNombre;
+  tamano?: number;
+}
+
+const { nombre, tamano = 24 } = Astro.props;
+---
+
+<svg
+  width={tamano}
+  height={tamano}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  focusable="false"
+  set:html={iconos[nombre]}
+/>

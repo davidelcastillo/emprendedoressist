@@ -1,0 +1,30 @@
+---
+import CajaLayout from '../../layouts/CajaLayout.astro';
+import Icono from '../../components/Icono.astro';
+import { sesion } from '../../data/sesion';
+
+const nombrePila = sesion.caja.nombre.split(' ')[0];
+const hoy = '5/12 · 09:12';
+---
+
+<CajaLayout titulo="Abrir turno" volver="/">
+  <span class="ejemplo">Datos de ejemplo</span>
+
+  <section class="panel" style="text-align:center;padding:32px 20px">
+    <h2 class="serif" style="font-size:26px">Hola, {nombrePila}</h2>
+    <p class="muted" style="margin:6px 0 22px">{hoy} · todavía no abriste el turno</p>
+    <a class="btn btn-rojo btn-block" href="/caja/venta">Abrir turno</a>
+    <p class="muted" style="margin:14px 0 0;font-size:13px">
+      Se abre sin monto inicial: la maqueta no cuenta billetes.
+    </p>
+  </section>
+
+  <nav class="pills" aria-label="Atajos de la caja">
+    <a class="pill" href="/caja/venta">
+      <Icono nombre="caja" tamano={18} /> Vender
+    </a>
+    <a class="pill" href="/caja/turno">
+      <Icono nombre="turno" tamano={18} /> Mi turno
+    </a>
+  </nav>
+</CajaLayout>

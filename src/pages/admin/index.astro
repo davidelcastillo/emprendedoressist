@@ -1,0 +1,131 @@
+---
+import AppLayout from '../../layouts/AppLayout.astro';
+import { emprendedores, fechaCorta, pesos, ticketsDelMes, totalTicket, turnos, ventasDelMes, ventasPorEmprendedor, movimientos, producto, emprendedorDe } from '../../data/datos';
+
+const resumen = ventasDelMes();
+const ranking = ventasPorEmprendedor().slice(0, 5);
+const maximo = Math.max(...ranking.map((r) => r.total));
+const turnosHoy = turnos.slice(0, 3);
+const ajustes = movimientos.filter((m) => m.tipo.startsWith('Ajuste')).slice(-4).reverse();
+const ultimosTickets = [...ticketsDelMes('2026-12')].reverse().slice(0, 5);
+---
+
+<AppLayout
+  rol="admin"
+  activo="/admin"
+  titulo="Hola, Carla ♡"
+  subtitulo="Así viene Tu Local este mes"
+>
+  <span class="ejemplo">Datos de ejemplo</span>
+
+  <section class="kpis" aria-label="Resumen del local">
+    <div class="panel kpi">
+      <span>Ventas del mes</span>
+      <strong>{pesos(resumen.total)}</strong>
+      <small>Diciembre 2026</small>
+    </div>
+    <div class="panel kpi">
+      <span>Tickets</span>
+      <strong>{resumen.tickets}</strong>
+      <small>En el mostrador</small>
+    </div>
+    <div class="panel kpi">
+      <span>Emprendedores activos</span>
+      <strong>{resumen.emprendedoresActivos}</strong>
+      <small>Con productos en el local</small>
+    </div>
+    <div class="panel kpi">
+      <span>Productos con stock bajo</span>
+      <strong class={resumen.stockBajo > 0 ? 'rojo' : ''}>{resumen.stockBajo}</strong>
+      <small>Para avisarles</small>
+    </div>
+  </section>
+
+  <div class="dos">
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Ventas por emprendimiento</h2>
+        <a href="/admin/liquidaciones">Liquidaciones</a>
+      </div>
+      {
+        ranking.map((r) => (
+          <div class="barra">
+            <div>
+              <span>{r.emprendedor.nombre}</span>
+              <span>{pesos(r.total)}</span>
+            </div>
+            <div class="pista">
+              <i style={`width:${Math.round((r.total / maximo) * 100)}%`} />
+            </div>
+          </div>
+        ))
+      }
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Turnos de hoy</h2>
+        <a href="/admin/turnos">Ver todos</a>
+      </div>
+      {
+        turnosHoy.map((t) => (
+          <div class="lista-item">
+            <span class="avatar" aria-hidden="true">{t.vendedor.charAt(0)}</span>
+            <span class="txt">
+              <strong>{t.vendedor}</strong>
+              <small>{t.tickets} tickets · {pesos(t.total)}</small>
+            </span>
+            <span class={`estado ${t.estado === 'Abierto' ? 'ok' : 'neutro'}`}>{t.estado}</span>
+          </div>
+        ))
+      }
+    </section>
+  </div>
+
+  <div class="dos">
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Ajustes manuales recientes</h2>
+        <a href="/admin/auditoria">Auditoría</a>
+      </div>
+      {
+        ajustes.map((m) => (
+          <div class="mov">
+            <span class="txt">
+              <strong>
+                {m.tipo} {m.cantidad > 0 ? m.cantidad : ''} · {m.motivo}
+              </strong>
+              <small>
+                {producto(m.productoId).nombre} · {emprendedorDe(producto(m.productoId)).nombre} ·{' '}
+                {m.usuario}
+              </small>
+            </span>
+            <span class="estado warn">Ajuste manual</span>
+          </div>
+        ))
+      }
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Últimos tickets</h2>
+        <a href="/admin/ventas">Ver ventas</a>
+      </div>
+      {
+        ultimosTickets.map((t) => (
+          <div class="lista-item">
+            <span class="txt">
+              <strong>#{t.numero}</strong>
+              <small>{fechaCorta(t.fecha)} · {t.vendedor} · {t.medio}</small>
+            </span>
+            <span class="cant">{pesos(totalTicket(t))}</span>
+          </div>
+        ))
+      }
+    </section>
+  </div>
+
+  <p class="muted" style="font-size:13px">
+    {emprendedores.length} emprendedores en el local · liquidación de noviembre cerrada.
+  </p>
+</AppLayout>

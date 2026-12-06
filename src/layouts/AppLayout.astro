@@ -1,0 +1,138 @@
+---
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/components.css';
+import Icono from '../components/Icono.astro';
+import { marca } from '../data/marca';
+import { roles, type RolId } from '../data/roles';
+import { navegacion } from '../data/navegacion';
+import { inicial, sesion } from '../data/sesion';
+
+interface Props {
+  rol: RolId;
+  /** Href de la sección actual, para marcar la navegación activa. */
+  activo: string;
+  titulo: string;
+  subtitulo?: string;
+  fab?: { label: string; href: string };
+}
+
+const { rol, activo, titulo, subtitulo, fab } = Astro.props;
+const nav = navegacion[rol];
+const usuario = sesion[rol];
+const enBarra = nav.items.filter((item) => item.barra);
+const fueraDeBarra = nav.items.find((item) => !item.barra);
+const rolNombre = roles.find((r) => r.id === rol)?.nombre ?? '';
+const esActivo = (href: string) => href === activo;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{`${titulo} · ${marca.nombre}`}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&family=Work+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <a class="marca" href="/">
+          <span class="isotipo" aria-hidden="true">{marca.inicial}</span>
+          <span>
+            <b>{marca.nombre}</b>
+            <small>{nav.subtitulo}</small>
+          </span>
+        </a>
+        <nav class="side-nav" aria-label="Secciones">
+          {
+            nav.items.map((item) => (
+              <a href={item.href} aria-current={esActivo(item.href) ? 'page' : undefined}>
+                <Icono nombre={item.icono} tamano={20} />
+                {item.label}
+              </a>
+            ))
+          }
+        </nav>
+        <div class="usuario">
+          <span class="avatar" aria-hidden="true">{inicial(usuario.nombre)}</span>
+          <div>
+            <strong>{usuario.nombre}</strong>
+            <span>{usuario.detalle}</span>
+          </div>
+          <a class="icon-btn" href="/" aria-label="Cerrar sesión (demo)">
+            <Icono nombre="salir" tamano={20} />
+          </a>
+        </div>
+      </aside>
+
+      <header class="mob-head">
+        <a class="marca" href="/">
+          <span class="isotipo" aria-hidden="true">{marca.inicial}</span>
+          <span>
+            <b>{marca.nombre}</b>
+            <small>{rolNombre}</small>
+          </span>
+        </a>
+        <div class="head-actions">
+          <button class="icon-btn" type="button" aria-label="Buscar (demo)">
+            <Icono nombre="buscar" tamano={20} />
+          </button>
+          {
+            fueraDeBarra && (
+              <a class="icon-btn" href={fueraDeBarra.href} aria-label={fueraDeBarra.label}>
+                <Icono nombre={fueraDeBarra.icono} tamano={20} />
+              </a>
+            )
+          }
+          <a class="icon-btn" href="/" aria-label="Cambiar de rol (demo)">
+            <Icono nombre="salir" tamano={20} />
+          </a>
+        </div>
+      </header>
+
+      <main class="main">
+        <header class="main-head">
+          <div>
+            <h1>{titulo}</h1>
+            {subtitulo && <p>{subtitulo}</p>}
+          </div>
+          <div class="head-actions">
+            <slot name="acciones" />
+          </div>
+        </header>
+
+        <slot />
+
+        <p class="cambio-rol">
+          <a class="link-sutil" href="/">Cambiar de rol (demo)</a>
+        </p>
+      </main>
+
+      <nav class="tabbar" aria-label="Navegación principal">
+        {
+          enBarra.map((item) => (
+            <a href={item.href} aria-current={esActivo(item.href) ? 'page' : undefined}>
+              <Icono nombre={item.icono} tamano={22} />
+              {item.label}
+            </a>
+          ))
+        }
+      </nav>
+
+      {
+        fab && (
+          <a class="fab" href={fab.href}>
+            <Icono nombre="mas1" tamano={20} />
+            {fab.label}
+          </a>
+        )
+      }
+    </div>
+  </body>
+</html>

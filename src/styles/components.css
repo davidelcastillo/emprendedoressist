@@ -182,3 +182,77 @@ td{padding:10px;border-bottom:1px solid var(--borde);font-size:14px;vertical-ali
   .only-mobile{display:revert!important}
   .only-desktop{display:none!important}
 }
+
+/* Cambiar de rol (demo) */
+.cambio-rol{margin:0;text-align:center}
+
+/* Caja: layout propio, uso con una mano en el mostrador (STYLE §5.3) */
+.caja-head{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--cacao);color:var(--crema)}
+.caja-head .icon-btn{color:var(--crema)}
+.caja-turno{flex:1;min-width:0}
+.caja-turno b{display:block;font-size:15px}
+.caja-turno small{font-size:12px;color:var(--rosa)}
+.caja-main{max-width:900px;margin:0 auto;padding:20px 16px 40px;display:flex;flex-direction:column;gap:18px}
+.caja .btn{min-height:52px;font-size:16px}
+
+/* ---------- Componentes de dominio (STYLE §5.2 y §5.3) ---------- */
+
+/* Código SKU */
+.sku{border:1.5px dashed var(--borde-campo);border-radius:12px;padding:14px;background:var(--blanco);display:flex;flex-direction:column;gap:4px}
+.sku strong{font-size:18px}
+.sku small{font-size:12px;color:var(--suave)}
+.sku code{font-size:12px;color:var(--suave);word-break:break-all}
+
+/* Fila de movimiento (auditoría) */
+.mov{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--borde)}
+.mov .icono{width:36px;height:36px;border-radius:50%;background:var(--crema);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--cacao)}
+.mov .txt{flex:1;min-width:0}
+.mov strong{display:block;font-size:14px}
+.mov small{font-size:12px;color:var(--suave)}
+.mov .cant{font-weight:600;white-space:nowrap}
+
+/* Stepper de venta (POS) */
+.stepper{display:flex;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none}
+.paso{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--suave);white-space:nowrap}
+.paso-n{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--borde);background:var(--blanco);font-family:var(--serif);font-size:14px;color:var(--cacao)}
+.paso[aria-current=true]{color:var(--cacao)}
+.paso[aria-current=true] .paso-n{background:var(--frutilla);border-color:var(--frutilla);color:var(--crema)}
+.paso.hecho .paso-n{background:var(--cacao);border-color:var(--cacao);color:var(--crema)}
+
+/* Ticket / carrito */
+.ticket{display:flex;flex-direction:column;gap:12px}
+.ticket-grupo{border-top:1px solid var(--borde);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.ticket-grupo h3{margin:0;font-family:var(--serif);font-style:italic;font-size:16px}
+.ticket-linea{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.ticket-linea small{display:block;font-size:12px;color:var(--suave)}
+.ticket-pie{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--borde);padding-top:14px}
+.ticket-pie strong{font-size:32px;font-weight:600}
+.ticket-vacio{padding:24px 0;text-align:center;color:var(--suave);font-size:14px}
+
+/* Barra fija de la caja en mobile */
+.caja-barra{position:fixed;left:0;right:0;bottom:0;z-index:25;display:flex;align-items:center;gap:12px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--cacao);color:var(--crema)}
+.caja-barra .txt{flex:1;min-width:0;font-size:13px}
+.caja-barra strong{display:block;font-size:17px}
+
+/* Bottom sheet (mobile) */
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--blanco);border-radius:18px 18px 0 0;box-shadow:0 -6px 24px rgba(74,44,42,.2);padding:12px 16px calc(20px + env(safe-area-inset-bottom));max-height:85vh;overflow-y:auto}
+.sheet-manija{width:36px;height:4px;border-radius:99px;background:var(--borde);margin:0 auto 14px}
+
+/* Modal (desktop) */
+.velo{position:fixed;inset:0;z-index:40;background:rgba(74,44,42,.4);display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:var(--blanco);border-radius:18px;padding:24px;width:100%;max-width:480px;display:flex;flex-direction:column;gap:16px}
+.modal h2{margin:0;font-family:var(--serif);font-size:24px;font-weight:400}
+.modal .acciones{display:flex;justify-content:flex-end;gap:10px}
+
+/* Toast */
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:50;background:var(--cacao);color:var(--crema);border-radius:999px;padding:12px 22px;font-size:14px;font-weight:600;box-shadow:0 6px 16px rgba(74,44,42,.25)}
+
+/* Estado vacío */
+.vacio{display:flex;flex-direction:column;align-items:center;gap:8px;padding:36px 20px;text-align:center;color:var(--suave)}
+.vacio svg{color:var(--suave)}
+.vacio h3{margin:0;font-family:var(--serif);font-style:italic;font-size:20px;font-weight:400;color:var(--cacao)}
+.vacio p{margin:0;font-size:14px;max-width:36ch}
+
+/* Toggle (preferencias de avisos) */
+.toggle{display:flex;align-items:center;gap:12px;min-height:44px;padding:8px 0;border-top:1px solid var(--borde);font-size:15px}
+.toggle input{width:22px;height:22px;accent-color:var(--frutilla);flex-shrink:0}
