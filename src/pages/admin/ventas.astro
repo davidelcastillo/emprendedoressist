@@ -1,0 +1,247 @@
+---
+import AppLayout from '../../layouts/AppLayout.astro';
+import {
+  tickets,
+  emprendedores,
+  ticketPorEmprendimiento,
+  totalTicket,
+  producto,
+  pesos,
+  fechaCorta,
+} from '../../data/datos';
+
+const lista = [...tickets].reverse();
+const vendedores = [...new Set(tickets.map((t) => t.vendedor))];
+const medios = [...new Set(tickets.map((t) => t.medio))];
+const dias = [...new Set(tickets.map((t) => fechaCorta(t.fecha).split(' · ')[0]))];
+const totalMes = lista.reduce((suma, t) => suma + totalTicket(t), 0);
+---
+
+<AppLayout
+  rol="admin"
+  activo="/admin/ventas"
+  titulo="Ventas"
+  subtitulo={`${lista.length} tickets en diciembre · ${pesos(totalMes)}`}
+>
+  <span class="ejemplo">Datos de ejemplo</span>
+
+  <section class="panel">
+    <div class="filtros-sis">
+      <label>
+        Fecha
+        <select>
+          <option>Todas las fechas</option>
+          {dias.map((dia) => <option>{dia}</option>)}
+        </select>
+      </label>
+      <label>
+        Vendedor
+        <select>
+          <option>Todos los vendedores</option>
+          {vendedores.map((vendedor) => <option>{vendedor}</option>)}
+        </select>
+      </label>
+      <label>
+        Emprendimiento
+        <select>
+          <option>Todos los emprendimientos</option>
+          {emprendedores.map((emp) => <option>{emp.nombre}</option>)}
+        </select>
+      </label>
+      <label>
+        Medio de pago
+        <select>
+          <option>Todos los medios</option>
+          {medios.map((medio) => <option>{medio}</option>)}
+        </select>
+      </label>
+    </div>
+
+    <div class="tabla-wrap only-desktop">
+      <table>
+        <caption class="visually-hidden">Tickets del mes</caption>
+        <thead>
+          <tr>
+            <th scope="col">Ticket</th>
+            <th scope="col">Fecha y hora</th>
+            <th scope="col">Vendedor</th>
+            <th scope="col">Marcas</th>
+            <th scope="col" class="num">Total</th>
+            <th scope="col">Medio</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            lista.map((t) => (
+              <tr>
+                <td>
+                  <button
+                    class="link-ticket"
+                    type="button"
+                    data-abrir={`detalle-${t.id}`}
+                    aria-label={`Ver el detalle del ticket ${t.numero}`}
+                  >
+                    #{t.numero}
+                  </button>
+                </td>
+                <td>{fechaCorta(t.fecha)}</td>
+                <td>{t.vendedor}</td>
+                <td class="marcas">
+                  {ticketPorEmprendimiento(t).map((grupo) => (
+                    <span class="chip">{grupo.emprendedor.nombre}</span>
+                  ))}
+                </td>
+                <td class="num">{pesos(totalTicket(t))}</td>
+                <td>{t.medio}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="only-mobile">
+      <div class="tarjetas">
+        {
+          lista.map((t) => (
+            <div class="tarjeta">
+              <div class="txt">
+                <strong>Ticket #{t.numero}</strong>
+                <small class="muted">
+                  {fechaCorta(t.fecha)} · {t.vendedor} · {t.medio}
+                </small>
+                <div class="marcas">
+                  {ticketPorEmprendimiento(t).map((grupo) => (
+                    <span class="chip">{grupo.emprendedor.nombre}</span>
+                  ))}
+                </div>
+                <div class="fila-t">
+                  <strong>{pesos(totalTicket(t))}</strong>
+                  <button class="btn btn-sm" type="button" data-abrir={`detalle-${t.id}`}>
+                    Ver detalle
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  {
+    lista.map((t) => (
+      <div
+        class="velo"
+        id={`detalle-${t.id}`}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={`titulo-${t.id}`}
+        hidden
+      >
+        <div class="modal">
+          <h2 id={`titulo-${t.id}`}>Ticket #{t.numero}</h2>
+          <p class="meta muted">
+            {fechaCorta(t.fecha)} · {t.vendedor} · {t.medio}
+          </p>
+          <div class="ticket">
+            {ticketPorEmprendimiento(t).map((grupo) => (
+              <div class="ticket-grupo">
+                <h3>{grupo.emprendedor.nombre}</h3>
+                {grupo.lineas.map((linea) => (
+                  <div class="ticket-linea">
+                    <span>
+                      {producto(linea.productoId).nombre}
+                      <small>
+                        {linea.cantidad} × {pesos(linea.precio)}
+                      </small>
+                    </span>
+                    <span>{pesos(linea.cantidad * linea.precio)}</span>
+                  </div>
+                ))}
+                <div class="ticket-linea">
+                  <span class="muted">Subtotal</span>
+                  <strong>{pesos(grupo.subtotal)}</strong>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div class="ticket-pie">
+            <span>Total</span>
+            <strong>{pesos(totalTicket(t))}</strong>
+          </div>
+          <div class="acciones">
+            <button class="btn" type="button" data-cerrar>Cerrar</button>
+          </div>
+        </div>
+      </div>
+    ))
+  }
+</AppLayout>
+
+<style>
+  .link-ticket {
+    min-height: 44px;
+    padding: 0;
+    border: none;
+    background: none;
+    font-weight: 600;
+    font-size: 14px;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .marcas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .marcas .chip {
+    font-size: 12px;
+    padding: 4px 10px;
+  }
+  .meta {
+    margin: 0;
+    font-size: 13px;
+  }
+  .ticket-linea > span:first-child {
+    min-width: 0;
+  }
+  .ticket-pie strong {
+    font-size: 24px;
+  }
+  .velo[hidden] {
+    display: none;
+  }
+  .modal {
+    max-height: 85vh;
+    overflow-y: auto;
+  }
+</style>
+
+<script>
+  // Detalle de ticket en modal (maqueta: abre y cierra, no guarda nada).
+  const abrir = (id: string) => {
+    const velo = document.getElementById(id);
+    if (!velo) return;
+    velo.hidden = false;
+    velo.querySelector<HTMLElement>('button, input, [href]')?.focus();
+  };
+  const cerrarTodo = () => {
+    document.querySelectorAll<HTMLElement>('.velo').forEach((velo) => (velo.hidden = true));
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-abrir]').forEach((boton) => {
+    boton.addEventListener('click', () => abrir(boton.dataset.abrir ?? ''));
+  });
+  document.querySelectorAll<HTMLElement>('[data-cerrar]').forEach((boton) => {
+    boton.addEventListener('click', cerrarTodo);
+  });
+  document.querySelectorAll<HTMLElement>('.velo').forEach((velo) => {
+    velo.addEventListener('click', (evento) => {
+      if (evento.target === velo) cerrarTodo();
+    });
+  });
+  document.addEventListener('keydown', (evento) => {
+    if (evento.key === 'Escape') cerrarTodo();
+  });
+</script>

@@ -1,0 +1,119 @@
+---
+import AppLayout from '../../layouts/AppLayout.astro';
+import Icono from '../../components/Icono.astro';
+import { movimientos, emprendedores, producto, emprendedorDe, fechaCorta } from '../../data/datos';
+import type { TipoMovimiento } from '../../data/datos';
+
+const lista = [...movimientos].reverse();
+const usuarios = [...new Set(movimientos.map((m) => m.usuario))];
+const tipos = [...new Set(movimientos.map((m) => m.tipo))];
+const signo = (tipo: TipoMovimiento) => (tipo === 'Alta' || tipo === 'Ajuste +' ? '+' : '−');
+const esAjuste = (tipo: TipoMovimiento) => tipo.startsWith('Ajuste');
+const iconoTipo = (tipo: TipoMovimiento) => {
+  if (tipo === 'Venta') return 'ventas' as const;
+  if (tipo === 'Alta') return 'mas1' as const;
+  if (tipo === 'Baja') return 'productos' as const;
+  return 'auditoria' as const;
+};
+---
+
+<AppLayout
+  rol="admin"
+  activo="/admin/auditoria"
+  titulo="Auditoría"
+  subtitulo={`${lista.length} movimientos de stock de todos los emprendimientos`}
+>
+  <span class="ejemplo">Datos de ejemplo</span>
+
+  <section class="panel">
+    <p class="muted chico nota">
+      Acá ves cada cambio de stock del local: quién, cuándo y por qué. Los ajustes manuales quedan
+      resaltados.
+    </p>
+
+    <div class="filtros-sis">
+      <label>
+        Usuario
+        <select>
+          <option>Todos los usuarios</option>
+          {usuarios.map((usuario) => <option>{usuario}</option>)}
+        </select>
+      </label>
+      <label>
+        Emprendimiento
+        <select>
+          <option>Todos los emprendimientos</option>
+          {emprendedores.map((emp) => <option>{emp.nombre}</option>)}
+        </select>
+      </label>
+      <label>
+        Tipo
+        <select>
+          <option>Todos los tipos</option>
+          {tipos.map((tipo) => <option>{tipo}</option>)}
+        </select>
+      </label>
+    </div>
+
+    {
+      lista.map((m) => {
+        const prod = producto(m.productoId);
+        const emp = emprendedorDe(prod);
+        return (
+          <div class="mov">
+            <span class="icono" aria-hidden="true">
+              <Icono nombre={iconoTipo(m.tipo)} tamano={18} />
+            </span>
+            <span class="txt">
+              <strong>
+                {m.tipo} {m.cantidad} · {m.motivo}
+              </strong>
+              <small>
+                {prod.nombre} · {m.usuario} · {fechaCorta(m.fecha)}
+              </small>
+              {esAjuste(m.tipo) && <span class="estado warn">Ajuste manual</span>}
+            </span>
+            <span class="der">
+              <span class="emp">{emp.nombre}</span>
+              <span class="cant">{signo(m.tipo)}{m.cantidad} u.</span>
+            </span>
+          </div>
+        );
+      })
+    }
+  </section>
+</AppLayout>
+
+<style>
+  .chico {
+    font-size: 12px;
+  }
+  .nota {
+    margin: 0 0 12px;
+  }
+  .mov .txt .estado {
+    margin-top: 4px;
+  }
+  .der {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    flex-shrink: 0;
+    text-align: right;
+  }
+  .emp {
+    font-size: 13px;
+    font-weight: 600;
+    max-width: 20ch;
+  }
+  .der .cant {
+    font-size: 13px;
+    color: var(--suave);
+  }
+  @media (max-width: 900px) {
+    .emp {
+      max-width: 12ch;
+    }
+  }
+</style>

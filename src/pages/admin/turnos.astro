@@ -1,0 +1,120 @@
+---
+import AppLayout from '../../layouts/AppLayout.astro';
+import { turnos, pesos, fechaCorta } from '../../data/datos';
+
+const totalTickets = turnos.reduce((suma, turno) => suma + turno.tickets, 0);
+const totalVendido = turnos.reduce((suma, turno) => suma + turno.total, 0);
+const estadoTurno = (estado: string) =>
+  estado === 'Abierto' ? { clase: 'ok', texto: 'Abierto' } : { clase: 'neutro', texto: 'Cerrado' };
+---
+
+<AppLayout
+  rol="admin"
+  activo="/admin/turnos"
+  titulo="Turnos"
+  subtitulo={`${turnos.length} sesiones de caja · ${pesos(totalVendido)} en ${totalTickets} tickets`}
+>
+  <span class="ejemplo">Datos de ejemplo</span>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Turnos de la semana</h2>
+      <span class="muted chico">Del 2 al 5 de diciembre</span>
+    </div>
+
+    <div class="tabla-wrap only-desktop">
+      <table>
+        <caption class="visually-hidden">Turnos por vendedor</caption>
+        <thead>
+          <tr>
+            <th scope="col">Vendedor</th>
+            <th scope="col">Apertura</th>
+            <th scope="col">Cierre</th>
+            <th scope="col" class="num">Tickets</th>
+            <th scope="col" class="num">Total</th>
+            <th scope="col">Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            turnos.map((turno) => (
+              <tr>
+                <td>
+                  <span class="vendedor">
+                    <span class="avatar chico" aria-hidden="true">
+                      {turno.vendedor.charAt(0)}
+                    </span>
+                    {turno.vendedor}
+                  </span>
+                </td>
+                <td>{fechaCorta(turno.apertura)}</td>
+                <td>{turno.cierre ? fechaCorta(turno.cierre) : <span class="muted">En curso</span>}</td>
+                <td class="num">{turno.tickets}</td>
+                <td class="num">{pesos(turno.total)}</td>
+                <td>
+                  <span class={`estado ${estadoTurno(turno.estado).clase}`}>
+                    {estadoTurno(turno.estado).texto}
+                  </span>
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="3"><strong>Total</strong></td>
+            <td class="num"><strong>{totalTickets}</strong></td>
+            <td class="num"><strong>{pesos(totalVendido)}</strong></td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <div class="only-mobile">
+      <div class="tarjetas">
+        {
+          turnos.map((turno) => (
+            <div class="tarjeta">
+              <span class="avatar" aria-hidden="true">
+                {turno.vendedor.charAt(0)}
+              </span>
+              <div class="txt">
+                <strong>{turno.vendedor}</strong>
+                <small class="muted">
+                  Apertura {fechaCorta(turno.apertura)} ·{' '}
+                  {turno.cierre ? `cierre ${fechaCorta(turno.cierre)}` : 'sin cerrar'}
+                </small>
+                <div class="fila-t">
+                  <small class="muted">
+                    {turno.tickets} tickets · {pesos(turno.total)}
+                  </small>
+                  <span class={`estado ${estadoTurno(turno.estado).clase}`}>
+                    {estadoTurno(turno.estado).texto}
+                  </span>
+                </div>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</AppLayout>
+
+<style>
+  .chico {
+    font-size: 12px;
+  }
+  .vendedor {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+  }
+  .avatar.chico {
+    width: 28px;
+    height: 28px;
+    font-size: 13px;
+  }
+</style>

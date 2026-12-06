@@ -1,0 +1,255 @@
+---
+import AppLayout from '../../layouts/AppLayout.astro';
+import {
+  emprendedores,
+  meses,
+  mesActual,
+  liquidacionCerrada,
+  metricasEmprendedor,
+  pesos,
+} from '../../data/datos';
+
+const periodos = meses.map((mes) => {
+  const filas =
+    mes.id === mesActual
+      ? emprendedores.map((emp) => {
+          const metricas = metricasEmprendedor(emp.id, mesActual);
+          return {
+            emp,
+            unidades: metricas.unidadesVendidas,
+            total: metricas.totalVendido,
+            estado: 'Pendiente' as const,
+          };
+        })
+      : liquidacionCerrada.map((fila) => ({
+          emp: emprendedores.find((emp) => emp.id === fila.emprendedorId)!,
+          unidades: fila.unidades,
+          total: fila.total,
+          estado: fila.estado,
+        }));
+
+  return {
+    mes,
+    filas,
+    totalUnidades: filas.reduce((suma, fila) => suma + fila.unidades, 0),
+    totalAPagar: filas.reduce((suma, fila) => suma + fila.total, 0),
+    alquilerTotal: filas.reduce((suma, fila) => suma + fila.emp.alquiler, 0),
+    alquilerPendientes: filas.filter((fila) => fila.emp.alquilerEstado === 'Pendiente').length,
+  };
+});
+
+const estadoPeriodo = (abierto: boolean) =>
+  abierto ? { clase: 'ok', texto: 'Abierto' } : { clase: 'neutro', texto: 'Cerrado' };
+const estadoLiquidacion = (estado: 'Pagado' | 'Pendiente') =>
+  estado === 'Pagado' ? { clase: 'ok', texto: 'Pagado' } : { clase: 'warn', texto: 'Pendiente' };
+const estadoAlquiler = (estado: 'Pagado' | 'Pendiente') =>
+  estado === 'Pagado' ? { clase: 'ok', texto: 'Pagado' } : { clase: 'warn', texto: 'Pendiente' };
+---
+
+<AppLayout
+  rol="admin"
+  activo="/admin/liquidaciones"
+  titulo="Liquidaciones"
+  subtitulo="Lo vendido por cada emprendimiento, mes por mes"
+>
+  <button slot="acciones" class="btn" type="button">Exportar</button>
+
+  <span class="ejemplo">Datos de ejemplo</span>
+
+  <div class="tabs" role="group" aria-label="Elegir mes">
+    {
+      periodos.map((periodo, indice) => (
+        <button
+          class="tab"
+          type="button"
+          data-tab={periodo.mes.id}
+          aria-pressed={indice === 0 ? 'true' : 'false'}
+        >
+          {periodo.mes.nombre}
+        </button>
+      ))
+    }
+  </div>
+
+  {
+    periodos.map((periodo, indice) => (
+      <section class="panel" data-panel={periodo.mes.id} hidden={indice !== 0}>
+        <div class="panel-head">
+          <h2>Liquidación de {periodo.mes.nombre}</h2>
+          <span class={`estado ${estadoPeriodo(periodo.mes.abierto).clase}`}>
+            {estadoPeriodo(periodo.mes.abierto).texto}
+          </span>
+        </div>
+
+        <div class="tabla-wrap only-desktop">
+          <table>
+            <caption class="visually-hidden">Liquidación por emprendimiento</caption>
+            <thead>
+              <tr>
+                <th scope="col">Emprendimiento</th>
+                <th scope="col" class="num">Unidades</th>
+                <th scope="col" class="num">A pagar</th>
+                <th scope="col">Liquidación</th>
+                <th scope="col">Alquiler del mes</th>
+                <th scope="col">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              {periodo.filas.map((fila) => (
+                <tr>
+                  <td>
+                    <a class="ficha" href={`/admin/emprendedores/${fila.emp.id}`}>
+                      {fila.emp.nombre}
+                    </a>
+                  </td>
+                  <td class="num">{fila.unidades}</td>
+                  <td class="num">
+                    <strong>{pesos(fila.total)}</strong>
+                  </td>
+                  <td>
+                    <span class={`estado ${estadoLiquidacion(fila.estado).clase}`}>
+                      {estadoLiquidacion(fila.estado).texto}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="alquiler">
+                      {pesos(fila.emp.alquiler)}
+                      <span class={`estado ${estadoAlquiler(fila.emp.alquilerEstado).clase}`}>
+                        {estadoAlquiler(fila.emp.alquilerEstado).texto}
+                      </span>
+                    </span>
+                    <small class="muted bloque">Se cobra aparte</small>
+                  </td>
+                  <td>
+                    {fila.estado === 'Pendiente' ? (
+                      <button class="btn btn-sm" type="button">
+                        Marcar como pagado
+                      </button>
+                    ) : (
+                      <small class="muted">Liquidado</small>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+            <tfoot>
+              <tr>
+                <td>
+                  <strong>Total general</strong>
+                </td>
+                <td class="num">
+                  <strong>{periodo.totalUnidades}</strong>
+                </td>
+                <td class="num">
+                  <strong>{pesos(periodo.totalAPagar)}</strong>
+                </td>
+                <td />
+                <td>
+                  <strong>{pesos(periodo.alquilerTotal)}</strong>
+                  <small class="muted bloque">
+                    {periodo.alquilerPendientes === 0
+                      ? 'Todos pagados'
+                      : `${periodo.alquilerPendientes} pendiente/s`}
+                  </small>
+                </td>
+                <td />
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="only-mobile">
+          <div class="tarjetas">
+            {periodo.filas.map((fila) => (
+              <div class="tarjeta">
+                <div class="txt">
+                  <strong>{fila.emp.nombre}</strong>
+                  <small class="muted">
+                    {fila.unidades} unidades · a pagar
+                  </small>
+                  <strong>{pesos(fila.total)}</strong>
+                  <div class="fila-t">
+                    <span class={`estado ${estadoLiquidacion(fila.estado).clase}`}>
+                      {estadoLiquidacion(fila.estado).texto}
+                    </span>
+                    <span class="alquiler">
+                      Alquiler {pesos(fila.emp.alquiler)}
+                      <span class={`estado ${estadoAlquiler(fila.emp.alquilerEstado).clase}`}>
+                        {estadoAlquiler(fila.emp.alquilerEstado).texto}
+                      </span>
+                    </span>
+                  </div>
+                  {fila.estado === 'Pendiente' && (
+                    <button class="btn btn-sm btn-block" type="button">
+                      Marcar como pagado
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+          <div class="total-mobile">
+            <span>Total general</span>
+            <strong>{pesos(periodo.totalAPagar)}</strong>
+            <small class="muted">
+              {periodo.totalUnidades} unidades · alquileres {pesos(periodo.alquilerTotal)}
+            </small>
+          </div>
+        </div>
+
+        <p class="nota muted">
+          El alquiler se cobra aparte: no se descuenta de lo que se le paga a cada emprendimiento.
+        </p>
+      </section>
+    ))
+  }
+</AppLayout>
+
+<style>
+  .ficha {
+    text-decoration: none;
+  }
+  .ficha:hover {
+    text-decoration: underline;
+  }
+  .alquiler {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+  }
+  .bloque {
+    display: block;
+    font-size: 12px;
+  }
+  .total-mobile {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--borde);
+    font-size: 15px;
+  }
+  .total-mobile strong {
+    font-size: 22px;
+  }
+  .nota {
+    margin: 14px 0 0;
+    font-size: 13px;
+  }
+</style>
+
+<script>
+  // Selector de mes: muestra la liquidación del período elegido.
+  const tabs = Array.from(document.querySelectorAll<HTMLElement>('[data-tab]'));
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      tabs.forEach((otro) => otro.setAttribute('aria-pressed', String(otro === tab)));
+      document.querySelectorAll<HTMLElement>('[data-panel]').forEach((panel) => {
+        panel.hidden = panel.dataset.panel !== tab.dataset.tab;
+      });
+    });
+  });
+</script>

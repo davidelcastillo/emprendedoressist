@@ -1,0 +1,225 @@
+---
+import AppLayout from '../../../layouts/AppLayout.astro';
+import Icono from '../../../components/Icono.astro';
+import { emprendedores, metricasEmprendedor } from '../../../data/datos';
+
+const filas = emprendedores.map((emp) => ({ emp, metricas: metricasEmprendedor(emp.id) }));
+const activos = emprendedores.filter((emp) => emp.estado === 'activo').length;
+const estadoEmp = (estado: string) =>
+  estado === 'activo' ? { clase: 'ok', texto: 'Activo' } : { clase: 'neutro', texto: 'Inactivo' };
+---
+
+<AppLayout
+  rol="admin"
+  activo="/admin/emprendedores"
+  titulo="Emprendedores"
+  subtitulo={`${activos} activos de ${emprendedores.length} en el local`}
+  fab={{ label: 'Nuevo emprendedor', href: '#nuevo' }}
+>
+  <button slot="acciones" class="btn btn-primary" type="button" data-abrir="modal-nuevo">
+    Nuevo emprendedor
+  </button>
+
+  <span class="ejemplo">Datos de ejemplo</span>
+
+  <section class="panel">
+    <div class="barra-busqueda">
+      <div class="buscador">
+        <Icono nombre="buscar" tamano={18} />
+        <label class="visually-hidden" for="buscar-emprendedores">Buscar emprendedor</label>
+        <input
+          id="buscar-emprendedores"
+          type="search"
+          placeholder="Buscar por nombre, rubro o responsable"
+        />
+      </div>
+      <div class="pills" role="group" aria-label="Filtrar por estado">
+        <button class="pill" type="button" data-tab="activos" aria-pressed="false">Activos</button>
+        <button class="pill" type="button" data-tab="inactivos" aria-pressed="false">Inactivos</button>
+      </div>
+    </div>
+
+    <div class="tabla-wrap only-desktop">
+      <table>
+        <caption class="visually-hidden">Emprendedores del local</caption>
+        <thead>
+          <tr>
+            <th scope="col">Emprendedor</th>
+            <th scope="col">Rubro</th>
+            <th scope="col">Contacto</th>
+            <th scope="col" class="num">Productos</th>
+            <th scope="col" class="num">Stock bajo</th>
+            <th scope="col">Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            filas.map(({ emp, metricas }) => (
+              <tr>
+                <td>
+                  <a class="ficha" href={`/admin/emprendedores/${emp.id}`}>
+                    <strong>{emp.nombre}</strong>
+                  </a>
+                </td>
+                <td>{emp.rubro}</td>
+                <td>
+                  <small class="muted">
+                    {emp.email}
+                    <br />
+                    {emp.whatsapp}
+                  </small>
+                </td>
+                <td class="num">{metricas.activos}</td>
+                <td class={`num ${metricas.stockBajo > 0 ? 'rojo' : ''}`}>{metricas.stockBajo}</td>
+                <td>
+                  <span class={`estado ${estadoEmp(emp.estado).clase}`}>
+                    {estadoEmp(emp.estado).texto}
+                  </span>
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="only-mobile">
+      <div class="tarjetas">
+        {
+          filas.map(({ emp, metricas }) => (
+            <div class="tarjeta">
+              <span class="avatar" aria-hidden="true">{emp.nombre.charAt(0)}</span>
+              <div class="txt">
+                <strong>{emp.nombre}</strong>
+                <small class="muted">
+                  {emp.rubro} · {metricas.activos} productos · {metricas.stockBajo} con stock bajo
+                </small>
+                <span class={`estado ${estadoEmp(emp.estado).clase}`}>
+                  {estadoEmp(emp.estado).texto}
+                </span>
+              </div>
+              <a class="btn btn-sm" href={`/admin/emprendedores/${emp.id}`}>
+                Ver ficha
+              </a>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <div class="velo" id="modal-nuevo" role="dialog" aria-modal="true" aria-labelledby="titulo-nuevo" hidden>
+    <div class="modal">
+      <h2 id="titulo-nuevo">Nuevo emprendedor</h2>
+      <div class="campos">
+        <label class="campo-s">
+          Nombre del emprendimiento
+          <input type="text" placeholder="Ej.: Telar del Norte" />
+        </label>
+        <label class="campo-s">
+          Responsable
+          <input type="text" placeholder="Ej.: Malena Quiroga" />
+        </label>
+        <label class="campo-s">
+          Email (login)
+          <input type="email" placeholder="nombre@emprendimiento.com" />
+        </label>
+        <label class="campo-s">
+          WhatsApp
+          <input type="tel" placeholder="11 5555 0100" />
+        </label>
+        <label class="campo-s">
+          Prefijo de códigos
+          <input type="text" maxlength="3" placeholder="TDN" />
+          <small>Tres letras: van en el código interno de cada producto.</small>
+        </label>
+        <label class="campo-s">
+          Alquiler mensual ($)
+          <input type="number" min="0" placeholder="45000" />
+        </label>
+      </div>
+      <p class="aviso-mail muted">Le llega un email para crear su contraseña.</p>
+      <div class="acciones">
+        <button class="btn" type="button" data-cerrar>Cancelar</button>
+        <button class="btn btn-primary" type="button">Crear emprendedor</button>
+      </div>
+    </div>
+  </div>
+</AppLayout>
+
+<style>
+  .barra-busqueda {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 14px;
+  }
+  .ficha {
+    text-decoration: none;
+  }
+  .ficha:hover strong {
+    text-decoration: underline;
+  }
+  .aviso-mail {
+    margin: 0;
+    font-size: 14px;
+  }
+  .velo[hidden] {
+    display: none;
+  }
+  .modal {
+    max-height: 85vh;
+    overflow-y: auto;
+  }
+  @media (max-width: 900px) {
+    .buscador {
+      width: 100%;
+    }
+  }
+</style>
+
+<script>
+  // Abrir/cerrar el modal de alta (maqueta: no envía nada).
+  const abrir = (id: string) => {
+    const velo = document.getElementById(id);
+    if (!velo) return;
+    velo.hidden = false;
+    velo.querySelector<HTMLElement>('button, input, [href]')?.focus();
+  };
+  const cerrarTodo = () => {
+    document.querySelectorAll<HTMLElement>('.velo').forEach((velo) => (velo.hidden = true));
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-abrir]').forEach((boton) => {
+    boton.addEventListener('click', (evento) => {
+      evento.preventDefault();
+      abrir(boton.dataset.abrir ?? '');
+    });
+  });
+  document.querySelectorAll<HTMLElement>('[data-cerrar]').forEach((boton) => {
+    boton.addEventListener('click', cerrarTodo);
+  });
+  document.querySelectorAll<HTMLElement>('.velo').forEach((velo) => {
+    velo.addEventListener('click', (evento) => {
+      if (evento.target === velo) cerrarTodo();
+    });
+  });
+  document.addEventListener('keydown', (evento) => {
+    if (evento.key === 'Escape') cerrarTodo();
+  });
+
+  // El FAB de mobile abre el mismo modal (es un link del layout).
+  document.querySelector('.fab')?.addEventListener('click', (evento) => {
+    evento.preventDefault();
+    abrir('modal-nuevo');
+  });
+
+  // Filtros de maqueta: solo cambian de estado visual (sin filtrar filas).
+  const filtros = Array.from(document.querySelectorAll<HTMLElement>('[data-tab]'));
+  filtros.forEach((filtro) => {
+    filtro.addEventListener('click', () => {
+      filtros.forEach((otro) => otro.setAttribute('aria-pressed', String(otro === filtro)));
+    });
+  });
+</script>
