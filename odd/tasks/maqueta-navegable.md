@@ -32,16 +32,17 @@ Fuente: `AGENTS.md`, `docs/maqueta.md`, `STYLE.md`. Se citan textuales; no se ag
 | T2 | S7, S8 | Estilos: `tokens.css` desde `STYLE.md` §1; `base.css` + `components.css` portados de `html ejemplo estilo/sistema/*.html` y `web/*.html` | `src/styles/` | hecho | — |
 | T3 | S4, S5 | Archivo de datos de marca (nombre, inicial, subtítulos de rol) | `src/data/marca.ts` | hecho | — |
 | T4 | S2, S9, S11 | Layout `PlainLayout` (portada/login) | `src/layouts/PlainLayout.astro` | hecho | `9501b62` |
-| T4b | S2, S9, S11 | Layout `AppLayout` (sidebar + mob-head + tabbar + FAB) | `src/layouts/AppLayout.astro` | pendiente | — |
+| T4b | S2, S9, S11 | Layout `AppLayout` (sidebar + mob-head + tabbar + FAB) + `Icono`, `navegacion`, `sesion` | `src/layouts/AppLayout.astro` | hecho | `457c160` |
 | T5 | S10, S12, S13 | Portada `/` con las 3 tarjetas de rol y chip de ejemplo | `src/pages/index.astro` | hecho | — |
 | T6 | S2, S12 | Login `/ingresar` (visual, sin validación) | `src/pages/ingresar.astro` | hecho | `9501b62` |
-| T7 | S9, S16 | Caja como layout propio: `CajaLayout` (header de turno, sin tabbar) | `src/layouts/CajaLayout.astro` | pendiente | — |
-| T8 | S2, S16 | Datos de ejemplo: 6 emprendedores, ~8 productos c/u, 2 vendedores, 1 admin, ~20 tickets, ~30 movimientos, liquidaciones | `src/data/` | pendiente | — |
-| T9 | S12, S13 | Emprendedor: panel, productos, alta/edición, movimientos, ventas, avisos | `src/pages/emprendedor/` | pendiente | — |
-| T10 | S12, S13 | Caja: abrir turno, venta guiada (stepper + ticket), cobrado, mi turno | `src/pages/caja/` | pendiente | — |
-| T11 | S12, S13 | Administración: panel, emprendedores, ficha, ventas, turnos, auditoría, liquidaciones | `src/pages/admin/` | pendiente | — |
-| T12 | S1, S16 | JS vanilla mínimo: stepper, bottom sheet, toggles, toasts, filtros de maqueta (con self-check) | `src/scripts/` | pendiente | — |
-| T13 | S14 | Verificación: build + revisión visual 360/768/1280 + consola limpia; `docs/maqueta.md` y `STYLE.md` actualizados si cambió algo | todo | pendiente | — |
+| T7 | S9, S16 | Caja como layout propio: `CajaLayout` (header de turno, sin tabbar) | `src/layouts/CajaLayout.astro` | hecho | `457c160` |
+| T8 | S2, S16 | Datos de ejemplo: 6 emprendedores, 48 productos, 2 vendedores, 1 admin, 20 tickets, 30 movimientos, 4 turnos, liquidación cerrada, consultas y formateo | `src/data/datos.ts` | hecho | `457c160` |
+| T8b | S7, S13 | CSS de componentes de dominio (`.sku`, `.mov`, `.stepper`, `.ticket`, `.caja-barra`, `.sheet`, `.velo`/`.modal`, `.toast`, `.vacio`, `.toggle`) | `src/styles/components.css` | hecho | `457c160` |
+| T9 | S12, S13 | Emprendedor: productos, alta/edición, movimientos, ventas, avisos + modal "Ajustar stock" | `src/pages/emprendedor/` | hecho | `8759f75` |
+| T10 | S12, S13 | Caja: venta guiada (stepper + ticket + medios de pago), cobrado, mi turno | `src/pages/caja/` | hecho | `a4320b4` |
+| T11 | S12, S13 | Administración: emprendedores (lista + ficha), ventas, turnos, auditoría, liquidaciones | `src/pages/admin/` | hecho | `3ab26f0` |
+| T12 | S1, S16 | JS vanilla mínimo: inline en la página que lo necesita (stepper, bottom sheet, medio de pago, modal de ajuste, cierre de turno, modales de admin) con self-check `console.assert` bajo `import.meta.env.DEV` en la venta, el turno y el ajuste de stock | `src/pages/**` | hecho | `8759f75`, `a4320b4`, `3ab26f0` |
+| T13 | S14 | Verificación: build verde (24 páginas), 19 rutas × 360/768/1280 sin overflow ni errores de consola/red, links internos 200, targets ≥44 px salvo los checkbox de 22 px dentro de un `<label>` de 44 px | todo | hecho | `376eec5` |
 
 ## Log
 
@@ -52,3 +53,12 @@ Fuente: `AGENTS.md`, `docs/maqueta.md`, `STYLE.md`. Se citan textuales; no se ag
 - **L5** Astro instalado: `astro@6.4.8` (última `6.x`). `npm run build` OK; 2 páginas generadas.
 - **L6** Verificación visual con Chrome headless vía CDP (`Emulation.setDeviceMetricsOverride`, porque `--window-size` por debajo de ~500 px recorta la captura y da un falso overflow). Medido a 360/768/1280: `scrollWidth == innerWidth`, sin overflow horizontal, sin errores de consola, links `/` y `/ingresar` OK. Capturas revisadas en los tres anchos.
 - **L7** Decisiones de implementación: el botón "Ingresar" del login es `type="button"` (no navega) porque `docs/maqueta.md` §4.1 dice "No valida nada" y todavía no existen las homes de cada rol; se cablea cuando existan (T9–T11). El pie de la portada se apila en columna por debajo de 900 px. `.link-sutil` tiene alto mínimo 44 px para cumplir objetivos táctiles.
+- **L8** Commit `457c160`: `AppLayout` + `CajaLayout` + `Icono`/`iconos` + `navegacion` + `sesion` + `datos.ts` (48 productos, 20 tickets multi-marca, 30 movimientos, 4 turnos, liquidación cerrada) + CSS de dominio + los tres paneles (`/emprendedor`, `/caja`, `/admin`). Verificado con build y capturas vía CDP a 360 y 1280.
+- **L9** Desvío a corregir en docs: la tabbar de Administración usa 5 destinos (Panel · Emprendedores · Ventas · Auditoría · Liquidaciones) y **Turnos queda solo en el sidebar**; la spec decía que en mobile Turnos vive en "Más". Se eligió no inventar una pantalla "Más".
+- **L10** `/caja` muestra el estado "Abrir turno" con CTA a `/caja/venta`, pero el header del `CajaLayout` dice "Turno de Lucía · desde 09:12" porque STYLE §5.3 lo exige siempre; la spec no define el estado cerrado del header.
+- **L11** T9–T11 delegadas a tres writers en paralelo con superficies disjuntas (`src/pages/emprendedor/`, `src/pages/caja/`, `src/pages/admin/`); estilos y datos quedan centralizados y fuera de su alcance.
+- **L12** Retorno de los writers: T9 y T10 `partial` solo por no poder borrar sus carpetas de build (las borró el padre) y por no hacer revisión visual; T11 `completed`. Ninguno tocó datos, estilos ni layouts.
+- **L13** Auditoría en navegador (CDP) de 19 rutas × 3 anchos, delegada: antes 1 overflow real (`/emprendedor/productos/nuevo`@1280 por heredar `min-height:100vh` de `.portada`), 13 páginas con targets <44 px y 404 de `/favicon.ico`; después 0 hallazgos. Se agregó el modal "Ajustar stock" que faltaba (§4.2) y un `favicon.ico.ts` con el isotipo genérico.
+- **L14** Revisión visual propia de las capturas (el worker no podía leerlas): se corrigieron dos cosas a ojo — las tarjetas de producto en mobile ahora ponen las acciones en su propia fila, y los checkbox de avisos volvieron a 22 px porque el `<label class="toggle">` completo (44 px) es el target real.
+- **L15** Commits del recorrido completo: `376eec5` (targets/favicon/docs), `8759f75` (emprendedor), `a4320b4` (caja), `3ab26f0` (administración).
+- **L16** Criterio de riesgo final: `Risk: none` — maqueta estática, sin datos persistentes, sin auth, sin contratos externos, sin concurrencia ni despliegue.
