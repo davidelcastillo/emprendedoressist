@@ -1,0 +1,122 @@
+---
+import AppLayout from '../../../layouts/AppLayout.astro';
+import Icono from '../../../components/Icono.astro';
+import { emprendedores } from '../../../data/datos';
+
+const emp = emprendedores[0]; // usuario de la demo: Malena Quiroga
+---
+
+<AppLayout
+  rol="emprendedor"
+  activo="/emprendedor/productos"
+  titulo="Nuevo producto"
+  subtitulo={`${emp.nombre} · cargá el producto y tu código se arma solo`}
+>
+  <span class="ejemplo">Datos de ejemplo</span>
+
+  <div class="form-layout">
+    <aside class="form-side">
+      <div class="drop">
+        <Icono nombre="productos" tamano={28} />
+        <strong>Foto del producto</strong>
+        <small class="muted">Arrastrá una imagen o elegí un archivo. La primera es la portada.</small>
+        <div class="fotos">
+          <div class="portada"></div>
+          <div class="vacia"></div>
+          <div class="vacia"></div>
+          <div class="vacia"></div>
+        </div>
+        <button class="btn" type="button">Elegir foto</button>
+      </div>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Tu código</h2>
+        </div>
+        <div class="sku">
+          <small>Tu código</small>
+          <strong class="muted">—</strong>
+          <small>Se genera al escribir tu código</small>
+        </div>
+        <p class="nota">Así se ve mientras tipeás:</p>
+        <div class="sku">
+          <small>Tu código</small>
+          <strong>009</strong>
+          <small>Código interno del sistema</small>
+          <code>{emp.id}-{emp.prefijo}009</code>
+          <span class="ganancia">
+            <Icono nombre="check" tamano={18} />
+            Código generado
+          </span>
+        </div>
+        <div class="sku">
+          <small>Tu código</small>
+          <strong>001</strong>
+          <small>Código interno del sistema</small>
+          <code>{emp.id}-{emp.prefijo}001</code>
+          <span class="estado bad">Ya usaste este código</span>
+        </div>
+      </section>
+    </aside>
+
+    <div class="form-main">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Datos del producto</h2>
+        </div>
+        <div class="campos">
+          <label class="campo-s">
+            Nombre
+            <input type="text" placeholder="Ej.: Bufanda de alpaca" />
+          </label>
+          <label class="campo-s">
+            Tu código
+            <input type="text" placeholder="Ej.: 009" />
+            <small>Es el que usás en la caja. Letras y números, sin espacios.</small>
+          </label>
+          <label class="campo-s campo-ancho">
+            Descripción
+            <textarea placeholder="Contale al mostrador de qué está hecho, medidas, cuidados."></textarea>
+          </label>
+          <label class="campo-s">
+            Cantidad
+            <input type="number" min="0" value="0" />
+            <small>Unidades que dejás en el local.</small>
+          </label>
+          <label class="campo-s">
+            Precio de venta
+            <input type="number" min="0" step="100" placeholder="0" />
+            <small>En pesos, sin decimales. Es el precio al que se cobra en la caja.</small>
+          </label>
+          <label class="campo-s">
+            Avisarme cuando queden
+            <input type="number" min="1" value="1" />
+            <small>Stock mínimo. Por defecto 1.</small>
+          </label>
+        </div>
+      </section>
+
+      <div class="acciones-form">
+        <a class="btn" href="/emprendedor/productos">Cancelar</a>
+        <button class="btn btn-primary" type="button">Guardar producto</button>
+      </div>
+    </div>
+  </div>
+</AppLayout>
+
+<style>
+  .campo-ancho {
+    grid-column: 1 / -1;
+  }
+  .nota {
+    margin: 16px 0 10px;
+    font-size: 13px;
+    color: var(--suave);
+  }
+  .sku + .sku {
+    margin-top: 12px;
+  }
+  .drop .fotos {
+    width: 100%;
+  }
+</style>

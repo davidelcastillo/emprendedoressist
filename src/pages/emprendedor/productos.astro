@@ -1,0 +1,316 @@
+---
+import AppLayout from '../../layouts/AppLayout.astro';
+import Icono from '../../components/Icono.astro';
+import { emprendedores, nivelStock, pesos, productosDe } from '../../data/datos';
+
+const emp = emprendedores[0]; // usuario de la demo: Malena Quiroga
+const propios = productosDe(emp.id);
+
+// Filtros de la spec §4.2. "En stock" incluye las piezas únicas (tienen stock).
+const enStock = propios.filter((p) => ['ok', 'neutro'].includes(nivelStock(p).clase)).length;
+const filtros = [
+  { label: 'Todos', total: propios.length },
+  { label: 'En stock', total: enStock },
+  { label: 'Stock bajo', total: propios.filter((p) => nivelStock(p).clase === 'warn').length },
+  { label: 'Agotados', total: propios.filter((p) => nivelStock(p).clase === 'bad').length },
+];
+
+// Motivos del ajuste de stock (docs/maqueta.md §4.2).
+const motivos = ['Reposición', 'Rotura', 'Retiro', 'Corrección', 'Otro'];
+---
+
+<AppLayout
+  rol="emprendedor"
+  activo="/emprendedor/productos"
+  titulo="Mis productos"
+  subtitulo={emp.nombre}
+  fab={{ label: 'Nuevo producto', href: '/emprendedor/productos/nuevo' }}
+>
+  <span class="ejemplo">Datos de ejemplo</span>
+
+  <div class="barra-filtros">
+    <label class="buscador" for="buscar-productos">
+      <Icono nombre="buscar" tamano={18} />
+      <span class="visually-hidden">Buscar producto</span>
+      <input id="buscar-productos" type="search" placeholder="Buscar por nombre o código" />
+    </label>
+    <div class="pills" role="group" aria-label="Filtrar por stock">
+      {
+        filtros.map((f, i) => (
+          <button class="pill" type="button" aria-pressed={i === 0 ? 'true' : 'false'}>
+            {f.label} · {f.total}
+          </button>
+        ))
+      }
+    </div>
+  </div>
+
+  {
+    propios.length === 0 ? (
+      <div class="vacio">
+        <Icono nombre="productos" tamano={40} />
+        <h3>Todavía no cargaste productos</h3>
+        <p>Cuando cargues el primero vas a ver acá su código, su precio y su stock.</p>
+        <a class="btn btn-primary" href="/emprendedor/productos/nuevo">Cargar el primero</a>
+      </div>
+    ) : (
+      <>
+        <section class="panel only-desktop">
+          <div class="tabla-wrap">
+            <table>
+              <caption class="visually-hidden">Productos de {emp.nombre}</caption>
+              <thead>
+                <tr>
+                  <th scope="col"><span class="visually-hidden">Foto</span></th>
+                  <th scope="col">Nombre</th>
+                  <th scope="col">Tu código</th>
+                  <th scope="col" class="num">Precio</th>
+                  <th scope="col" class="num">Stock</th>
+                  <th scope="col">Estado</th>
+                  <th scope="col"><span class="visually-hidden">Acciones</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                {propios.map((p) => (
+                  <tr>
+                    <td>
+                      <span class="ph mini-celda" aria-hidden="true">{p.codigo}</span>
+                    </td>
+                    <td>
+                      <strong>{p.nombre}</strong>
+                      <br />
+                      <small class="muted">{p.sku}</small>
+                    </td>
+                    <td>{p.codigo}</td>
+                    <td class="num">{pesos(p.precio)}</td>
+                    <td class="num">{p.stock}</td>
+                    <td>
+                      <span class={`estado ${nivelStock(p).clase}`}>{nivelStock(p).texto}</span>
+                    </td>
+                    <td class="acciones">
+                      <a class="btn btn-sm" href="/emprendedor/productos/nuevo">Editar</a>
+                      <button
+                        class="btn btn-sm"
+                        type="button"
+                        data-ajuste
+                        data-nombre={p.nombre}
+                        data-sku={p.sku}
+                        data-stock={p.stock}
+                      >
+                        Ajustar
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <div class="tarjetas only-mobile">
+          {propios.map((p) => (
+            <article class="tarjeta">
+              <span class="mini ph" aria-hidden="true">{p.codigo}</span>
+              <div class="txt">
+                <strong>{p.nombre}</strong>
+                <small class="muted">{p.sku} · quedan {p.stock}</small>
+                <div class="fila-t">
+                  <span>{pesos(p.precio)}</span>
+                  <span class={`estado ${nivelStock(p).clase}`}>{nivelStock(p).texto}</span>
+                </div>
+              </div>
+              <span class="acciones-tarjeta">
+                <button
+                  class="btn btn-sm"
+                  type="button"
+                  data-ajuste
+                  data-nombre={p.nombre}
+                  data-sku={p.sku}
+                  data-stock={p.stock}
+                >
+                  Ajustar stock
+                </button>
+                <a class="btn btn-sm" href="/emprendedor/productos/nuevo">Editar</a>
+              </span>
+            </article>
+          ))}
+        </div>
+      </>
+    )
+  }
+
+  <!-- Ajustar stock (docs/maqueta.md §4.2): modal sobre velo, no guarda nada. -->
+  <div class="velo" id="ajuste" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ajuste-titulo">
+      <h2 id="ajuste-titulo">Ajustar stock</h2>
+      <div>
+        <strong id="ajuste-producto"></strong>
+        <p class="muted ajuste-actual" id="ajuste-actual"></p>
+      </div>
+
+      <div class="campo-ajuste">
+        <label for="ajuste-cantidad">Stock nuevo</label>
+        <div class="ajuste-cant">
+          <button class="icon-btn bordered" type="button" data-menos aria-label="Restar uno">−</button>
+          <input id="ajuste-cantidad" type="number" min="0" max="999" step="1" value="0" inputmode="numeric" />
+          <button class="icon-btn bordered" type="button" data-mas aria-label="Sumar uno">+</button>
+        </div>
+      </div>
+
+      <div class="campo-ajuste">
+        <span>Motivo (obligatorio)</span>
+        <div class="pills" role="group" aria-label="Motivo del ajuste">
+          {
+            motivos.map((m) => (
+              <button class="pill" type="button" data-motivo={m} aria-pressed="false">
+                {m}
+              </button>
+            ))
+          }
+        </div>
+        <label class="visually-hidden" for="ajuste-detalle">Texto del motivo</label>
+        <input id="ajuste-detalle" type="text" placeholder="Contá el motivo" hidden />
+      </div>
+
+      <p class="ajuste-nota">Este cambio queda registrado en el historial.</p>
+
+      <div class="acciones">
+        <button class="btn" type="button" data-cerrar>Cancelar</button>
+        <button class="btn btn-primary" type="button" data-guardar disabled>Guardar ajuste</button>
+      </div>
+    </div>
+  </div>
+</AppLayout>
+
+<script>
+  // Ajustar stock: abre el modal con el producto elegido y simula el −/+ (no persiste nada).
+  const velo = document.getElementById('ajuste')!;
+  const cantidad = document.getElementById('ajuste-cantidad') as HTMLInputElement;
+  const producto = document.getElementById('ajuste-producto')!;
+  const actual = document.getElementById('ajuste-actual')!;
+  const detalle = document.getElementById('ajuste-detalle') as HTMLInputElement;
+  const guardar = velo.querySelector('[data-guardar]') as HTMLButtonElement;
+  const motivos = [...velo.querySelectorAll<HTMLButtonElement>('[data-motivo]')];
+  let disparador: HTMLElement | null = null;
+
+  // El stock nuevo se mantiene entre 0 y 999 (la maqueta no valida contra el stock real).
+  const paso = (valor: number, delta: number) => Math.min(999, Math.max(0, valor + delta));
+
+  const abrir = (boton: HTMLElement) => {
+    disparador = boton;
+    const stock = Number(boton.dataset.stock);
+    producto.textContent = boton.dataset.nombre!;
+    actual.textContent = `Stock actual: ${stock} · ${boton.dataset.sku}`;
+    cantidad.value = String(stock);
+    motivos.forEach((p) => p.setAttribute('aria-pressed', 'false'));
+    detalle.hidden = true;
+    guardar.disabled = true;
+    velo.hidden = false;
+    (velo.querySelector('[data-menos]') as HTMLButtonElement).focus();
+  };
+
+  const cerrar = () => {
+    velo.hidden = true;
+    disparador?.focus();
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-ajuste]').forEach((b) => {
+    b.addEventListener('click', () => abrir(b));
+  });
+
+  velo.querySelector('[data-menos]')!.addEventListener('click', () => {
+    cantidad.value = String(paso(Number(cantidad.value) || 0, -1));
+  });
+  velo.querySelector('[data-mas]')!.addEventListener('click', () => {
+    cantidad.value = String(paso(Number(cantidad.value) || 0, 1));
+  });
+
+  motivos.forEach((p) => {
+    p.addEventListener('click', () => {
+      const elegido = p.dataset.motivo!;
+      motivos.forEach((otro) => otro.setAttribute('aria-pressed', String(otro === p)));
+      detalle.hidden = elegido !== 'Otro';
+      guardar.disabled = false;
+      if (elegido === 'Otro') detalle.focus();
+    });
+  });
+
+  velo.querySelectorAll('[data-cerrar]').forEach((b) => b.addEventListener('click', cerrar));
+  velo.addEventListener('click', (e) => {
+    if (e.target === velo) cerrar();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !velo.hidden) cerrar();
+  });
+
+  // Self-check de la única lógica del modal (topes del stock nuevo): solo en dev.
+  if (import.meta.env.DEV) {
+    console.assert(paso(0, -1) === 0, 'self-check: el stock nuevo no baja de 0');
+    console.assert(paso(999, 1) === 999, 'self-check: el stock nuevo no pasa de 999');
+    console.assert(paso(8, 1) === 9 && paso(8, -1) === 7, 'self-check: −/+ mueve de a uno');
+  }
+</script>
+
+<style>
+  .barra-filtros {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .ph.mini-celda {
+    width: 40px;
+    height: 48px;
+    border-radius: 8px;
+    font-size: 12px;
+  }
+  td.acciones {
+    text-align: right;
+    white-space: nowrap;
+  }
+  td.acciones .btn + .btn {
+    margin-left: 8px;
+  }
+  .acciones-tarjeta {
+    flex: 1 0 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .ajuste-actual {
+    margin: 4px 0 0;
+    font-size: 13px;
+  }
+  .campo-ajuste {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .campo-ajuste input {
+    min-height: 44px;
+    border: 1.5px solid var(--borde-campo);
+    border-radius: 12px;
+    padding: 0 12px;
+    background: var(--blanco);
+    font-weight: 400;
+    font-size: 15px;
+  }
+  .ajuste-cant {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ajuste-cant input {
+    width: 96px;
+    text-align: center;
+    font-size: 20px;
+  }
+  .ajuste-nota {
+    margin: 0;
+    font-size: 13px;
+    color: var(--suave);
+  }
+</style>

@@ -1,0 +1,113 @@
+---
+import AppLayout from '../../layouts/AppLayout.astro';
+import { marca } from '../../data/marca';
+import { emprendedores, nivelStock, productosDe } from '../../data/datos';
+
+const emp = emprendedores[0]; // usuario de la demo: Malena Quiroga
+const alerta = productosDe(emp.id).filter((p) => ['warn', 'bad'].includes(nivelStock(p).clase));
+const nombrePila = emp.responsable.split(' ')[0];
+
+// Vista previa armada con los productos en alerta de los datos de ejemplo.
+const mensaje = [
+  `${marca.nombre} · Aviso de stock`,
+  `Hola ${nombrePila}, así viene ${emp.nombre} hoy:`,
+  ...alerta.map((p) => `• ${p.nombre}: ${nivelStock(p).texto.toLowerCase()} (quedan ${p.stock})`),
+  'Podés sumar stock desde el portal cuando quieras.',
+].join('\n');
+---
+
+<AppLayout
+  rol="emprendedor"
+  activo="/emprendedor/avisos"
+  titulo="Avisos"
+  subtitulo="Elegí por dónde y cuándo te avisamos"
+>
+  <span class="ejemplo">Datos de ejemplo</span>
+
+  <div class="dos">
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Por dónde te avisamos</h2>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" checked />
+        Email
+      </label>
+      <label class="toggle">
+        <input type="checkbox" checked />
+        WhatsApp
+      </label>
+      <div class="campos">
+        <label class="campo-s">
+          Email de destino
+          <input type="email" value={emp.email} />
+          <small>Es el mismo con el que entrás al portal.</small>
+        </label>
+        <label class="campo-s">
+          WhatsApp de destino
+          <input type="tel" value={emp.whatsapp} />
+          <small>Con código de área, sin el 0 y sin el 15.</small>
+        </label>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Qué te avisamos</h2>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" checked />
+        Stock bajo
+      </label>
+      <label class="toggle">
+        <input type="checkbox" checked />
+        Agotado
+      </label>
+      <label class="toggle">
+        <input type="checkbox" />
+        Resumen mensual
+      </label>
+      <p class="nota">
+        El aviso de stock bajo llega cuando un producto queda en su mínimo o menos. El resumen mensual sale el
+        primer día de cada mes.
+      </p>
+    </section>
+  </div>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Vista previa del WhatsApp</h2>
+      <span class="muted cuenta">Así lo recibe {emp.responsable}</span>
+    </div>
+    <div class="chat">
+      <p class="burbuja">{mensaje}</p>
+    </div>
+  </section>
+</AppLayout>
+
+<style>
+  .campos {
+    margin-top: 16px;
+  }
+  .nota {
+    margin: 14px 0 0;
+    font-size: 13px;
+    color: var(--suave);
+  }
+  .cuenta {
+    font-size: 13px;
+  }
+  .chat {
+    display: flex;
+  }
+  .burbuja {
+    margin: 0;
+    max-width: 42ch;
+    padding: 12px 14px;
+    border: 1px solid var(--borde);
+    border-radius: 16px 16px 16px 4px;
+    background: var(--crema);
+    font-size: 14px;
+    white-space: pre-line;
+  }
+</style>

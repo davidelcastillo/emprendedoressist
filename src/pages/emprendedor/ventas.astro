@@ -1,0 +1,137 @@
+---
+import AppLayout from '../../layouts/AppLayout.astro';
+import {
+  emprendedores,
+  fechaCorta,
+  mesActual,
+  meses,
+  metricasEmprendedor,
+  pesos,
+  producto,
+  productosDe,
+  ticketsDelMes,
+} from '../../data/datos';
+
+const emp = emprendedores[0]; // usuario de la demo: Malena Quiroga
+const ids = productosDe(emp.id).map((p) => p.id);
+const metricas = metricasEmprendedor(emp.id);
+
+// Una fila por ticket del mes, solo con las líneas de este emprendimiento.
+const filas = ticketsDelMes(mesActual)
+  .map((t) => {
+    const lineas = t.lineas.filter((l) => ids.includes(l.productoId));
+    return {
+      ticket: t,
+      lineas,
+      unidades: lineas.reduce((s, l) => s + l.cantidad, 0),
+      subtotal: lineas.reduce((s, l) => s + l.cantidad * l.precio, 0),
+    };
+  })
+  .filter((f) => f.lineas.length > 0)
+  .reverse();
+
+const detalle = (lineas: { productoId: string; cantidad: number }[]) =>
+  lineas.map((l) => `${l.cantidad} × ${producto(l.productoId).nombre}`).join(' · ');
+---
+
+<AppLayout
+  rol="emprendedor"
+  activo="/emprendedor/ventas"
+  titulo="Mis ventas"
+  subtitulo={`${emp.nombre} · lo que se vendió en el local`}
+>
+  <span class="ejemplo">Datos de ejemplo</span>
+
+  <div class="filtros-sis">
+    <label>
+      Mes
+      <select>
+        {meses.map((m) => <option selected={m.id === mesActual}>{m.nombre}</option>)}
+      </select>
+    </label>
+  </div>
+
+  <section class="kpis" aria-label="Resumen del mes">
+    <div class="panel kpi">
+      <span>Unidades vendidas</span>
+      <strong>{metricas.unidadesVendidas}</strong>
+      <small>En el mostrador</small>
+    </div>
+    <div class="panel kpi">
+      <span>Total vendido</span>
+      <strong>{pesos(metricas.totalVendido)}</strong>
+      <small>{filas.length} tickets</small>
+    </div>
+    <div class="panel kpi">
+      <span>A cobrar</span>
+      <strong>{pesos(metricas.totalVendido)}</strong>
+      <small>El alquiler no se descuenta</small>
+    </div>
+    <div class="panel kpi">
+      <span>Alquiler del mes</span>
+      <strong>{pesos(emp.alquiler)}</strong>
+      <small>
+        <span class={`estado ${emp.alquilerEstado === 'Pagado' ? 'ok' : 'warn'}`}>{emp.alquilerEstado}</span>
+      </small>
+    </div>
+  </section>
+
+  <section class="panel only-desktop">
+    <div class="panel-head">
+      <h2>Ticket por ticket</h2>
+      <span class="muted cuenta">Sin datos del cliente</span>
+    </div>
+    <div class="tabla-wrap">
+      <table>
+        <caption class="visually-hidden">Ventas de {emp.nombre} de diciembre 2026</caption>
+        <thead>
+          <tr>
+            <th scope="col">Ticket</th>
+            <th scope="col">Fecha</th>
+            <th scope="col">Productos</th>
+            <th scope="col" class="num">Unidades</th>
+            <th scope="col" class="num">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {filas.map((f) => (
+            <tr>
+              <td><strong>#{f.ticket.numero}</strong></td>
+              <td>{fechaCorta(f.ticket.fecha)}</td>
+              <td>{detalle(f.lineas)}</td>
+              <td class="num">{f.unidades}</td>
+              <td class="num">{pesos(f.subtotal)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="tarjetas only-mobile">
+    {filas.map((f) => (
+      <article class="tarjeta">
+        <div class="txt">
+          <strong>Ticket #{f.ticket.numero}</strong>
+          <small class="muted">{fechaCorta(f.ticket.fecha)} · {f.ticket.medio}</small>
+          <small class="muted">{detalle(f.lineas)}</small>
+          <div class="fila-t">
+            <small class="muted">{f.unidades} unidades</small>
+            <strong>{pesos(f.subtotal)}</strong>
+          </div>
+        </div>
+      </article>
+    ))}
+  </div>
+
+  <div class="acciones-form">
+    <button class="btn" type="button">Descargar resumen</button>
+  </div>
+</AppLayout>
+
+<style>
+  .cuenta {
+    font-size: 13px;
+  }
+
+</style>

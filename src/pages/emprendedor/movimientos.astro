@@ -1,0 +1,98 @@
+---
+import AppLayout from '../../layouts/AppLayout.astro';
+import Icono from '../../components/Icono.astro';
+import { marca } from '../../data/marca';
+import { emprendedores, fechaCorta, movimientosDe, producto, productosDe, type TipoMovimiento } from '../../data/datos';
+
+const emp = emprendedores[0]; // usuario de la demo: Malena Quiroga
+const propios = productosDe(emp.id);
+const filas = movimientosDe(propios.map((p) => p.id)).sort((a, b) => b.fecha.localeCompare(a.fecha));
+
+// Signo de cada tipo: los datos guardan la cantidad en positivo.
+const signo: Record<TipoMovimiento, string> = {
+  Alta: '+',
+  'Ajuste +': '+',
+  'Ajuste −': '−',
+  Venta: '−',
+  Baja: '−',
+};
+---
+
+<AppLayout
+  rol="emprendedor"
+  activo="/emprendedor/movimientos"
+  titulo="Movimientos"
+  subtitulo={`Historial de stock de ${emp.nombre}`}
+>
+  <span class="ejemplo">Datos de ejemplo</span>
+
+  <section class="panel mensaje">
+    <Icono nombre="auditoria" tamano={22} />
+    <p>Acá ves cada cambio de stock: quién, cuándo y por qué. {marca.nombre} ve lo mismo.</p>
+  </section>
+
+  <section class="panel">
+    <div class="filtros-sis">
+      <label>
+        Producto
+        <select>
+          <option>Todos los productos</option>
+          {propios.map((p) => <option>{p.nombre}</option>)}
+        </select>
+      </label>
+      <label>
+        Tipo de movimiento
+        <select>
+          <option>Todos</option>
+          <option>Alta</option>
+          <option>Ajuste +</option>
+          <option>Ajuste −</option>
+          <option>Venta</option>
+          <option>Baja</option>
+        </select>
+      </label>
+      <label>
+        Desde
+        <select>
+          <option>Este mes</option>
+          <option>Mes pasado</option>
+          <option>Últimos 3 meses</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="panel-head">
+      <h2>Cambios registrados</h2>
+      <span class="muted cuenta">{filas.length} movimientos</span>
+    </div>
+
+    {filas.map((m) => (
+      <div class="mov">
+        <span class="icono" aria-hidden="true">{signo[m.tipo]}</span>
+        <span class="txt">
+          <strong>{m.tipo} · {m.motivo}</strong>
+          <small>{producto(m.productoId).nombre} · {m.usuario} · {fechaCorta(m.fecha)}</small>
+        </span>
+        {m.tipo.startsWith('Ajuste') && <span class="estado warn">Ajuste manual</span>}
+        <span class="cant">{signo[m.tipo]}{m.cantidad}</span>
+      </div>
+    ))}
+  </section>
+</AppLayout>
+
+<style>
+  .mensaje {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+  }
+  .mensaje p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--suave);
+  }
+  .cuenta {
+    font-size: 13px;
+  }
+</style>
