@@ -1,0 +1,35 @@
+---
+import PlainLayout from '../layouts/PlainLayout.astro';
+import { marca } from '../data/marca';
+import { roles } from '../data/roles';
+
+const rolId = Astro.url.searchParams.get('rol');
+const rol = roles.find((r) => r.id === rolId) ?? roles[0];
+---
+
+<PlainLayout title={`Ingresar · ${marca.nombre}`}>
+  <main class="portada">
+    <div class="ingreso">
+      <div class="portada-marca">
+        <span class="isotipo" aria-hidden="true">{marca.inicial}</span>
+        <h1>{marca.nombre}</h1>
+        <p>{rol.subtitulo}</p>
+      </div>
+
+      <form class="panel ingreso-form">
+        <label class="campo-s">
+          Email
+          <input type="email" name="email" autocomplete="username" placeholder="vos@ejemplo.com" />
+        </label>
+        <label class="campo-s">
+          Contraseña
+          <input type="password" name="clave" autocomplete="current-password" placeholder="••••••••" />
+        </label>
+        <button class="btn btn-primary btn-block" type="button">Ingresar</button>
+        <button class="link-sutil" type="button">¿Olvidaste tu contraseña?</button>
+      </form>
+
+      <a href="/" class="link-sutil">Cambiar de rol (demo)</a>
+    </div>
+  </main>
+</PlainLayout>

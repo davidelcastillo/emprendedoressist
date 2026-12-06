@@ -1,0 +1,56 @@
+---
+import PlainLayout from '../layouts/PlainLayout.astro';
+import { marca } from '../data/marca';
+import { roles, type RolId } from '../data/roles';
+
+const iconos: Record<RolId, string[]> = {
+  emprendedor: [
+    'M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z',
+    'M3.27 6.96 12 12.01l8.73-5.05',
+    'M12 22.08V12',
+  ],
+  caja: ['M2 5h20v14H2z', 'M2 10h20', 'M6 15h4'],
+  admin: ['M18 20V10', 'M12 20V4', 'M6 20v-6'],
+};
+---
+
+<PlainLayout title={`Maqueta · ${marca.nombre}`}>
+  <main class="portada">
+    <div class="portada-marca">
+      <span class="isotipo" aria-hidden="true">{marca.inicial}</span>
+      <h1>{marca.nombre}</h1>
+      <p>Un solo local, muchas marcas, cero planillas.</p>
+    </div>
+
+    <div class="roles">
+      {
+        roles.map((rol) => (
+          <a class="rol-card" href={rol.href}>
+            <span class="icono" aria-hidden="true">
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                {iconos[rol.id].map((d) => <path d={d} />)}
+              </svg>
+            </span>
+            <h2>{rol.nombre}</h2>
+            <p>{rol.descripcion}</p>
+            <span class="btn btn-sm">Entrar</span>
+          </a>
+        ))
+      }
+    </div>
+
+    <p class="pie-demo">
+      <span class="chip">Maqueta · datos de ejemplo</span>
+      Elegí un rol para recorrer el sistema.
+    </p>
+  </main>
+</PlainLayout>

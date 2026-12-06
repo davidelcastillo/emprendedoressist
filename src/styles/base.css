@@ -1,0 +1,22 @@
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--crema);color:var(--cacao);font-family:var(--sans);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+img{max-width:100%;display:block}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{margin:0;font-weight:400}
+
+/* Utilidades */
+.serif{font-family:var(--serif)}
+.it{font-family:var(--serif);font-style:italic}
+.rojo{color:var(--frutilla)}
+.muted{color:var(--suave)}
+.visually-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.only-mobile{display:none!important}
+
+/* Foco visible (STYLE §7) */
+:focus-visible{outline:3px solid var(--frutilla);outline-offset:2px}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}

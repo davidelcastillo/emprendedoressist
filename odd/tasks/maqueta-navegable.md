@@ -31,9 +31,10 @@ Fuente: `AGENTS.md`, `docs/maqueta.md`, `STYLE.md`. Se citan textuales; no se ag
 | T1 | S1 | Proyecto Astro: `package.json`, `astro.config.mjs`, `tsconfig.json`, `.gitignore` | raíz | hecho | — |
 | T2 | S7, S8 | Estilos: `tokens.css` desde `STYLE.md` §1; `base.css` + `components.css` portados de `html ejemplo estilo/sistema/*.html` y `web/*.html` | `src/styles/` | hecho | — |
 | T3 | S4, S5 | Archivo de datos de marca (nombre, inicial, subtítulos de rol) | `src/data/marca.ts` | hecho | — |
-| T4 | S2, S9, S11 | Layouts: `PlainLayout` (portada/login), `AppLayout` (sidebar + mob-head + tabbar + FAB) | `src/layouts/` | hecho | — |
+| T4 | S2, S9, S11 | Layout `PlainLayout` (portada/login) | `src/layouts/PlainLayout.astro` | hecho | `eb26089` |
+| T4b | S2, S9, S11 | Layout `AppLayout` (sidebar + mob-head + tabbar + FAB) | `src/layouts/AppLayout.astro` | pendiente | — |
 | T5 | S10, S12, S13 | Portada `/` con las 3 tarjetas de rol y chip de ejemplo | `src/pages/index.astro` | hecho | — |
-| T6 | S2, S12 | Login `/ingresar` (visual, sin validación) | `src/pages/ingresar.astro` | pendiente | — |
+| T6 | S2, S12 | Login `/ingresar` (visual, sin validación) | `src/pages/ingresar.astro` | hecho | `eb26089` |
 | T7 | S9, S16 | Caja como layout propio: `CajaLayout` (header de turno, sin tabbar) | `src/layouts/CajaLayout.astro` | pendiente | — |
 | T8 | S2, S16 | Datos de ejemplo: 6 emprendedores, ~8 productos c/u, 2 vendedores, 1 admin, ~20 tickets, ~30 movimientos, liquidaciones | `src/data/` | pendiente | — |
 | T9 | S12, S13 | Emprendedor: panel, productos, alta/edición, movimientos, ventas, avisos | `src/pages/emprendedor/` | pendiente | — |
@@ -48,3 +49,6 @@ Fuente: `AGENTS.md`, `docs/maqueta.md`, `STYLE.md`. Se citan textuales; no se ag
 - **L2** (memoria Engram, decisión vigente): maqueta **white label**, nombre del local "Tu Local" en un único archivo de datos; el local gana por **alquiler mensual** cobrado **aparte** (la liquidación paga 100 % de lo vendido).
 - **L3** Astro estable vigente en el registro: `7.4.14`; exige Node `>=22.23.4` y el entorno tiene `22.23.2`. Se usa la última `6.x` (engines `^20.19.1 || >=22.12.0`) y se deja anotado para subir cuando el Node se actualice.
 - **L4** Repo ya tenía `.git` sin commits: commit base documental y rama de feature antes de programar (AGENTS §7).
+- **L5** Astro instalado: `astro@6.4.8` (última `6.x`). `npm run build` OK; 2 páginas generadas.
+- **L6** Verificación visual con Chrome headless vía CDP (`Emulation.setDeviceMetricsOverride`, porque `--window-size` por debajo de ~500 px recorta la captura y da un falso overflow). Medido a 360/768/1280: `scrollWidth == innerWidth`, sin overflow horizontal, sin errores de consola, links `/` y `/ingresar` OK. Capturas revisadas en los tres anchos.
+- **L7** Decisiones de implementación: el botón "Ingresar" del login es `type="button"` (no navega) porque `docs/maqueta.md` §4.1 dice "No valida nada" y todavía no existen las homes de cada rol; se cablea cuando existan (T9–T11). El pie de la portada se apila en columna por debajo de 900 px. `.link-sutil` tiene alto mínimo 44 px para cumplir objetivos táctiles.

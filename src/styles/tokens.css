@@ -1,0 +1,24 @@
+:root{
+  /* Base (STYLE.md §1) */
+  --crema:#FFF6F0;
+  --blanco:#FFFFFF;
+  --cacao:#4A2C2A;
+  --suave:#76574F;
+  --rosa:#F2C4CC;
+  --frutilla:#C8323C;
+  --gris:#D8D2D0;
+  --borde:#EADAD6;
+  --borde-campo:#9C7E77; /* borde de inputs/selects: contraste ≥3:1 (STYLE §7) */
+
+  /* Estados */
+  --ok-bg:#E3EFE3;   --ok:#2F5B33;
+  --warn-bg:#FBE7C8; --warn:#7A4A06;
+  --bad-bg:#F6D5D7;  --bad:#8E1F28;
+  --neutro-bg:#ECE6E4; --neutro:#5E4E4B;
+
+  /* Superficies sobre cacao */
+  --cacao-suave:#5B3A37;
+
+  --serif:'Fraunces',serif;
+  --sans:'Work Sans',sans-serif;
+}

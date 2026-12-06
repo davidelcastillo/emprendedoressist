@@ -136,7 +136,8 @@ Construirlos **solo con los tokens de §1**.
 | **Modal (desktop)** | Panel centrado máx. 480 px sobre velo `rgba(74,44,42,.4)`. Título Fraunces 24 px, acciones a la derecha. | |
 | **Toast** | Pastilla cacao con texto crema, abajo al centro (sobre la tabbar en mobile), 3 s. | |
 | **Estado vacío** | Ícono 40 px `--suave`, título Fraunces itálica 20 px, una línea de ayuda, acción opcional. | |
-| **Selector de rol (demo)** | 3 tarjetas grandes en la portada de la maqueta: ícono, título Fraunces, una línea de quién lo usa, botón. | |
+| **Selector de rol (demo)** | 3 tarjetas grandes en la portada de la maqueta: ícono, título Fraunces, una línea de quién lo usa, botón. Clases: `.portada` (contenedor centrado), `.roles` (grilla de 3 → 1 columna), `.rol-card`. Login: `.ingreso` + `.ingreso-form` dentro de `.portada`. | |
+| **Enlace secundario** | `.link-sutil`: texto subrayado en `--suave` con alto mínimo 44 px. Uso: "¿Olvidaste tu contraseña?", "Cambiar de rol (demo)". | |
 
 ### 5.3 Layout de la Caja (POS)
 
