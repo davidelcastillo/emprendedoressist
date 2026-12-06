@@ -31,10 +31,10 @@ Fuente: `AGENTS.md`, `docs/maqueta.md`, `STYLE.md`. Se citan textuales; no se ag
 | T1 | S1 | Proyecto Astro: `package.json`, `astro.config.mjs`, `tsconfig.json`, `.gitignore` | raíz | hecho | — |
 | T2 | S7, S8 | Estilos: `tokens.css` desde `STYLE.md` §1; `base.css` + `components.css` portados de `html ejemplo estilo/sistema/*.html` y `web/*.html` | `src/styles/` | hecho | — |
 | T3 | S4, S5 | Archivo de datos de marca (nombre, inicial, subtítulos de rol) | `src/data/marca.ts` | hecho | — |
-| T4 | S2, S9, S11 | Layout `PlainLayout` (portada/login) | `src/layouts/PlainLayout.astro` | hecho | `eb26089` |
+| T4 | S2, S9, S11 | Layout `PlainLayout` (portada/login) | `src/layouts/PlainLayout.astro` | hecho | `9501b62` |
 | T4b | S2, S9, S11 | Layout `AppLayout` (sidebar + mob-head + tabbar + FAB) | `src/layouts/AppLayout.astro` | pendiente | — |
 | T5 | S10, S12, S13 | Portada `/` con las 3 tarjetas de rol y chip de ejemplo | `src/pages/index.astro` | hecho | — |
-| T6 | S2, S12 | Login `/ingresar` (visual, sin validación) | `src/pages/ingresar.astro` | hecho | `eb26089` |
+| T6 | S2, S12 | Login `/ingresar` (visual, sin validación) | `src/pages/ingresar.astro` | hecho | `9501b62` |
 | T7 | S9, S16 | Caja como layout propio: `CajaLayout` (header de turno, sin tabbar) | `src/layouts/CajaLayout.astro` | pendiente | — |
 | T8 | S2, S16 | Datos de ejemplo: 6 emprendedores, ~8 productos c/u, 2 vendedores, 1 admin, ~20 tickets, ~30 movimientos, liquidaciones | `src/data/` | pendiente | — |
 | T9 | S12, S13 | Emprendedor: panel, productos, alta/edición, movimientos, ventas, avisos | `src/pages/emprendedor/` | pendiente | — |
