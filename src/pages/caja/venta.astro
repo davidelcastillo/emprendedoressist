@@ -1,0 +1,652 @@
+---
+import CajaLayout from '../../layouts/CajaLayout.astro';
+import Icono from '../../components/Icono.astro';
+import { emprendedores, productosDe, producto, tickets } from '../../data/datos';
+
+// "Últimos usados": emprendimientos del último ticket del día. `datos.ts` no guarda
+// historial de uso por vendedor, así que se deriva de los tickets cargados.
+const ultimos = [
+  ...new Set([...tickets].reverse().flatMap((t) => t.lineas.map((l) => producto(l.productoId).emprendedorId))),
+].slice(0, 3);
+
+// [supuesto] medios de pago de docs/maqueta.md §4.3: no están como lista en datos.ts.
+const medios = ['Efectivo', 'Transferencia', 'Débito', 'Crédito', 'QR'];
+const pasos = ['Emprendimiento', 'Tipo', 'Código', 'Cantidad y precio'];
+---
+
+<CajaLayout titulo="Nueva venta" volver="/caja">
+  <span class="ejemplo">Datos de ejemplo</span>
+
+  <div class="venta">
+    <div class="flujo">
+      <nav class="stepper" aria-label="Pasos de la venta">
+        {
+          pasos.map((nombre, i) => (
+            <div class="paso" aria-current={i === 0 ? 'true' : undefined}>
+              <span class="paso-n">{i + 1}</span>
+              <span class="paso-txt">{nombre}</span>
+            </div>
+          ))
+        }
+      </nav>
+
+      <section class="bloque" data-paso="1">
+        <h2 class="paso-titulo" tabindex="-1">¿De qué emprendimiento?</h2>
+
+        {
+          ultimos.length > 0 && (
+            <div class="pills" role="group" aria-label="Últimos usados">
+              {ultimos.map((id) => (
+                <button class="chip" type="button" data-emp={id}>
+                  {emprendedores.find((e) => e.id === id)!.nombre}
+                </button>
+              ))}
+            </div>
+          )
+        }
+
+        <div class="buscador buscador-paso">
+          <Icono nombre="buscar" tamano={20} />
+          <label class="visually-hidden" for="buscar-emp">Buscar emprendimiento</label>
+          <input id="buscar-emp" type="search" placeholder="Buscar emprendimiento o rubro" autocomplete="off" data-filtro />
+        </div>
+
+        <div class="tarjetas">
+          {
+            emprendedores.map((e) => (
+              <button
+                class="tarjeta emp"
+                type="button"
+                data-emp={e.id}
+                data-nombre={`${e.nombre} ${e.rubro}`.toLowerCase()}
+              >
+                <span class="txt">
+                  <strong class="it">{e.nombre}</strong>
+                  <small>{e.rubro} · {productosDe(e.id).length} productos</small>
+                </span>
+              </button>
+            ))
+          }
+        </div>
+
+        <div class="vacio" data-sin-resultados hidden>
+          <h3>Sin resultados</h3>
+          <p>Probá con otro nombre o rubro.</p>
+        </div>
+      </section>
+
+      <section class="bloque" data-paso="2" hidden>
+        <h2 class="paso-titulo" tabindex="-1">¿Qué estás vendiendo?</h2>
+        <p class="muted" data-ctx></p>
+
+        <div class="tipos">
+          <button class="tipo" type="button" data-tipo="Producto" aria-pressed="false">
+            <Icono nombre="productos" tamano={26} />
+            <strong>Producto</strong>
+            <small>Un código, una pieza</small>
+          </button>
+          <button class="tipo" type="button" data-tipo="Combo" aria-pressed="false">
+            <Icono nombre="mas1" tamano={26} />
+            <strong>Combo</strong>
+            <small>Varios productos</small>
+          </button>
+        </div>
+
+        <div class="acciones-paso">
+          <button class="btn" type="button" data-accion="atras" data-a="1">Atrás</button>
+        </div>
+      </section>
+
+      <section class="bloque" data-paso="3" hidden>
+        <h2 class="paso-titulo" tabindex="-1">Código del producto</h2>
+        <p class="muted" data-ctx></p>
+        <p class="estado warn" data-combo hidden>
+          Combo [supuesto]: en la maqueta se arma producto por producto.
+        </p>
+
+        <label class="campo-s" for="codigo">
+          Código
+          <input
+            class="codigo"
+            id="codigo"
+            type="text"
+            inputmode="text"
+            autocomplete="off"
+            autocapitalize="characters"
+            placeholder="Ej.: TDN001"
+          />
+          <small data-ayuda>El código que figura en la etiqueta del producto.</small>
+        </label>
+
+        <div data-resultado></div>
+
+        <div class="acciones-paso">
+          <button class="btn" type="button" data-accion="atras" data-a="2">Atrás</button>
+          <button class="btn btn-primary" type="button" data-accion="paso4" disabled>Seguir</button>
+        </div>
+      </section>
+
+      <section class="bloque" data-paso="4" hidden>
+        <h2 class="paso-titulo" tabindex="-1">Cantidad y precio</h2>
+        <p class="muted" data-ctx></p>
+
+        <div class="tarjeta">
+          <span class="mini ph" aria-hidden="true"></span>
+          <span class="txt">
+            <strong class="it" data-nombre4>—</strong>
+            <small data-detalle4></small>
+          </span>
+        </div>
+
+        <div class="cant">
+          <button class="icon-btn bordered" type="button" data-accion="menos" aria-label="Restar uno">−</button>
+          <strong data-cant>1</strong>
+          <button class="icon-btn bordered" type="button" data-accion="mas" aria-label="Sumar uno">+</button>
+          <span class="muted" data-tope></span>
+        </div>
+
+        <label class="campo-s" for="precio">
+          Precio
+          <input class="precio" id="precio" type="number" inputmode="numeric" min="0" step="100" />
+          <small data-precio-lista>—</small>
+        </label>
+
+        <p class="estado warn" data-aviso-precio hidden>Precio modificado</p>
+        <p class="muted" data-subtotal>—</p>
+
+        <div class="acciones-paso">
+          <button class="btn" type="button" data-accion="atras" data-a="3">Atrás</button>
+          <button class="btn btn-rojo" type="button" data-accion="agregar">Agregar al ticket</button>
+        </div>
+      </section>
+    </div>
+
+    <aside class="panel venta-ticket" aria-label="Ticket">
+      <div class="panel-head">
+        <h2>Ticket</h2>
+      </div>
+      <div class="ticket" data-ticket></div>
+    </aside>
+  </div>
+
+  <div class="caja-barra">
+    <div class="txt">
+      <strong data-barra-total>$ 0</strong>
+      <span data-barra-cant>0 productos</span>
+    </div>
+    <button class="btn" type="button" data-accion="ver-ticket">Ver ticket</button>
+  </div>
+
+  <div class="sheet" data-hoja hidden>
+    <div class="sheet-manija"></div>
+    <div class="ticket" data-ticket></div>
+    <button class="btn btn-block" type="button" data-accion="cerrar-hoja">Seguir vendiendo</button>
+  </div>
+
+  <div class="velo" data-velo hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="titulo-medio">
+      <h2 id="titulo-medio">¿Cómo cobrás?</h2>
+      <p class="muted" data-total-medio></p>
+      <div class="pills" data-medios>
+        {
+          medios.map((m, i) => (
+            <button class="pill" type="button" data-medio={m} aria-pressed={i === 0 ? 'true' : 'false'}>
+              {m}
+            </button>
+          ))
+        }
+      </div>
+      <div class="acciones">
+        <button class="btn" type="button" data-accion="cerrar-medio">Cancelar</button>
+        <button class="btn btn-rojo" type="button" data-accion="cobrar">Cobrar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" data-toast hidden role="status">Agregado al ticket</div>
+</CajaLayout>
+
+<script>
+  import {
+    buscarProducto,
+    emprendedores,
+    producto,
+    pesos,
+    totalTicket,
+    ticketPorEmprendimiento,
+    type Ticket,
+  } from '../../data/datos';
+
+  const nombreEmp = (id: string) => emprendedores.find((e) => e.id === id)?.nombre ?? 'el emprendimiento';
+
+  const $ = (sel: string, raiz: ParentNode = document) => raiz.querySelector<HTMLElement>(sel);
+  const $$ = (sel: string, raiz: ParentNode = document) => [...raiz.querySelectorAll<HTMLElement>(sel)];
+  const esc = (s: string) =>
+    s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+  // Estado de la venta (en memoria: la maqueta no guarda nada).
+  const carrito: { productoId: string; cantidad: number; precio: number }[] = [];
+  let paso = 1;
+  let empId = '';
+  let tipo = 'Producto';
+  let elegido = null as ReturnType<typeof producto> | null;
+  let cant = 1;
+
+  const total = () => carrito.reduce((suma, l) => suma + l.cantidad * l.precio, 0);
+
+  const codigo = $('#codigo') as HTMLInputElement;
+  const precio = $('#precio') as HTMLInputElement;
+  const avisoPrecio = $('[data-aviso-precio]')!;
+  const resultado = $('[data-resultado]')!;
+  const toast = $('[data-toast]')!;
+  const velo = $('[data-velo]')!;
+  const hoja = $('[data-hoja]')!;
+  const seguir = $('[data-accion="paso4"]') as HTMLButtonElement;
+
+  const contexto = () => {
+    $$('[data-ctx]').forEach((el) => {
+      el.textContent = empId ? `${nombreEmp(empId)} · ${tipo}` : '';
+    });
+    $$('[data-combo]').forEach((el) => {
+      el.hidden = tipo !== 'Combo';
+    });
+  };
+
+  const ir = (n: number) => {
+    paso = n;
+    $$('[data-paso]').forEach((s) => {
+      s.hidden = Number(s.dataset.paso) !== n;
+    });
+    $$('.stepper .paso').forEach((p, i) => {
+      p.classList.toggle('hecho', i + 1 < n);
+      if (i + 1 === n) p.setAttribute('aria-current', 'true');
+      else p.removeAttribute('aria-current');
+    });
+    contexto();
+    $(`[data-paso="${n}"] .paso-titulo`)?.focus();
+  };
+
+  const pintarTicket = () => {
+    let html = '';
+    if (!carrito.length) {
+      html = '<p class="ticket-vacio">Todavía no agregaste productos</p>';
+    } else {
+      html = ticketPorEmprendimiento({ lineas: carrito } as Ticket)
+        .map(
+          (g) => `<div class="ticket-grupo">
+            <h3>${esc(g.emprendedor.nombre)}</h3>
+            ${g.lineas
+              .map((l) => {
+                const p = producto(l.productoId);
+                return `<div class="ticket-linea">
+                  <span>${esc(p.nombre)}<small>${p.codigo} · ${l.cantidad} × ${pesos(l.precio)}</small></span>
+                  <span>${pesos(l.cantidad * l.precio)}
+                    <button class="icon-btn" type="button" style="width:52px;height:52px;color:var(--frutilla)" data-quitar="${p.id}" aria-label="Quitar ${esc(p.nombre)}">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                    </button>
+                  </span>
+                </div>`;
+              })
+              .join('')}
+          </div>`,
+        )
+        .join('');
+    }
+    html += `<div class="ticket-pie">
+      <span>Total<strong style="display:block">${pesos(total())}</strong></span>
+      <button class="btn btn-rojo" type="button" data-accion="medio">Cobrar</button>
+    </div>`;
+
+    $$('[data-ticket]').forEach((c) => {
+      c.innerHTML = html;
+    });
+    $('[data-barra-total]')!.textContent = pesos(total());
+    $('[data-barra-cant]')!.textContent = `${carrito.length} ${carrito.length === 1 ? 'producto' : 'productos'}`;
+  };
+
+  const marcarEmp = () => {
+    $$('[data-emp]').forEach((el) => el.classList.toggle('activo', el.dataset.emp === empId));
+  };
+
+  /** Paso 3: tarjeta del producto, o el aviso de código inexistente en el emprendimiento. */
+  const buscar = () => {
+    const valor = codigo.value;
+    const p = buscarProducto(valor);
+    const propio = p && p.emprendedorId === empId ? p : null;
+    elegido = propio && propio.stock > 0 ? propio : null;
+    seguir.disabled = !elegido;
+
+    if (!valor.trim()) {
+      resultado.innerHTML = '';
+      return;
+    }
+    if (!propio) {
+      resultado.innerHTML = `<p class="estado bad">No encontramos ese código en ${esc(nombreEmp(empId))}</p>`;
+      return;
+    }
+    const nivel = propio.stock === 0 ? '<span class="estado bad">Agotado</span>' : '';
+    resultado.innerHTML = `<div class="tarjeta">
+      <span class="mini ph" aria-hidden="true"></span>
+      <span class="txt">
+        <strong>${esc(propio.nombre)}</strong>
+        <small>${esc(propio.codigo)} · ${pesos(propio.precio)}</small>
+        <small>${propio.stock === 0 ? '' : `Stock disponible: ${propio.stock}`} ${nivel}</small>
+      </span>
+    </div>`;
+  };
+
+  const pintarCantidad = () => {
+    $('[data-cant]')!.textContent = String(cant);
+    $('[data-tope]')!.textContent = elegido ? `Quedan ${elegido.stock}` : '';
+    if (elegido) $('[data-subtotal]')!.textContent = `En el ticket: ${pesos(cant * (Number(precio.value) || elegido.precio))}`;
+  };
+
+  // --- Eventos (delegados: el ticket se repinta) ---
+  document.addEventListener('click', (e) => {
+    const el = (e.target as HTMLElement).closest<HTMLElement>(
+      '[data-emp],[data-tipo],[data-medio],[data-quitar],[data-accion]',
+    );
+    if (!el) return;
+
+    if (el.dataset.emp) {
+      empId = el.dataset.emp;
+      marcarEmp();
+      ir(2);
+      return;
+    }
+
+    if (el.dataset.tipo) {
+      tipo = el.dataset.tipo;
+      $$('[data-tipo]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tipo === tipo)));
+      codigo.value = '';
+      resultado.innerHTML = '';
+      elegido = null;
+      seguir.disabled = true;
+      ir(3);
+      codigo.focus();
+      return;
+    }
+
+    if (el.dataset.quitar) {
+      const i = carrito.findIndex((l) => l.productoId === el.dataset.quitar);
+      if (i > -1) carrito.splice(i, 1);
+      pintarTicket();
+      return;
+    }
+
+    if (el.dataset.medio) {
+      $$('[data-medio]').forEach((b) => b.setAttribute('aria-pressed', String(b === el)));
+      return;
+    }
+
+    switch (el.dataset.accion) {
+      case 'atras':
+        ir(Number(el.dataset.a));
+        break;
+      case 'paso4':
+        if (!elegido) break;
+        cant = 1;
+        precio.value = String(elegido.precio);
+        $('[data-nombre4]')!.textContent = elegido.nombre;
+        $('[data-detalle4]')!.textContent = `${elegido.codigo} · ${elegido.stock} en stock`;
+        $('[data-precio-lista]')!.textContent = `Precio de lista: ${pesos(elegido.precio)}`;
+        avisoPrecio.hidden = true;
+        pintarCantidad();
+        ir(4);
+        break;
+      case 'menos':
+        if (elegido) cant = Math.max(1, cant - 1);
+        pintarCantidad();
+        break;
+      case 'mas':
+        if (elegido) cant = Math.min(elegido.stock, cant + 1);
+        pintarCantidad();
+        break;
+      case 'agregar': {
+        if (!elegido) break;
+        const nuevo = Number(precio.value) > 0 ? Number(precio.value) : elegido.precio;
+        const linea = carrito.find((l) => l.productoId === elegido!.id);
+        if (linea) {
+          linea.cantidad = Math.min(elegido.stock, linea.cantidad + cant);
+          linea.precio = nuevo;
+        } else {
+          carrito.push({ productoId: elegido.id, cantidad: cant, precio: nuevo });
+        }
+        pintarTicket();
+        toast.hidden = false;
+        setTimeout(() => {
+          toast.hidden = true;
+        }, 3000);
+        codigo.value = '';
+        resultado.innerHTML = '';
+        elegido = null;
+        seguir.disabled = true;
+        ir(1);
+        break;
+      }
+      case 'medio':
+        if (!carrito.length) break;
+        $('[data-total-medio]')!.textContent = `Total ${pesos(total())} · ${carrito.length} líneas`;
+        velo.hidden = false;
+        $('[data-medio]')?.focus();
+        break;
+      case 'cerrar-medio':
+        velo.hidden = true;
+        break;
+      case 'cobrar':
+        location.href = '/caja/cobrado';
+        break;
+      case 'ver-ticket':
+        hoja.hidden = false;
+        break;
+      case 'cerrar-hoja':
+        hoja.hidden = true;
+        break;
+    }
+  });
+
+  codigo.addEventListener('input', buscar);
+  precio.addEventListener('input', () => {
+    if (!elegido) return;
+    avisoPrecio.hidden = Number(precio.value) === elegido.precio;
+    pintarCantidad();
+  });
+
+  $('[data-filtro]')!.addEventListener('input', (e) => {
+    const q = (e.target as HTMLInputElement).value.trim().toLowerCase();
+    let visibles = 0;
+    $$('[data-nombre]').forEach((el) => {
+      el.hidden = !el.dataset.nombre!.includes(q);
+      if (!el.hidden) visibles++;
+    });
+    $('[data-sin-resultados]')!.hidden = visibles > 0;
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    velo.hidden = true;
+    hoja.hidden = true;
+  });
+
+  // Self-check de la lógica no trivial (total y agrupación del ticket): solo en dev.
+  if (import.meta.env.DEV) {
+    const muestra = {
+      lineas: [
+        { productoId: 'TDN001', cantidad: 2, precio: 32000 },
+        { productoId: 'CYU001', cantidad: 1, precio: 9500 },
+      ],
+    } as Ticket;
+    const grupos = ticketPorEmprendimiento(muestra);
+    console.assert(totalTicket(muestra) === 73500, 'self-check: total del ticket');
+    console.assert(grupos.length === 2, 'self-check: agrupa por emprendimiento');
+    console.assert(
+      grupos.reduce((s, g) => s + g.subtotal, 0) === totalTicket(muestra),
+      'self-check: los subtotales suman el total',
+    );
+  }
+
+  pintarTicket();
+  marcarEmp();
+</script>
+
+<style>
+  .venta {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 18px;
+    align-items: start;
+  }
+  .flujo {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+  }
+  .bloque {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .bloque p {
+    margin: 0;
+  }
+  .paso-titulo {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 22px;
+  }
+  .venta-ticket {
+    position: sticky;
+    top: 80px;
+  }
+  .buscador-paso {
+    width: 100%;
+    min-height: 56px;
+  }
+  .emp {
+    width: 100%;
+    min-height: 64px;
+    cursor: pointer;
+    text-align: left;
+    font: inherit;
+    color: inherit;
+  }
+  .emp.activo {
+    border-color: var(--cacao);
+    background: var(--crema);
+  }
+  .emp small {
+    font-size: 13px;
+    color: var(--suave);
+  }
+  .chip {
+    min-height: 44px;
+    cursor: pointer;
+    font: inherit;
+    color: inherit;
+  }
+  .tipos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .tipo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 132px;
+    padding: 16px;
+    border-radius: 16px;
+    border: 2px solid var(--borde);
+    background: var(--blanco);
+    color: var(--cacao);
+    cursor: pointer;
+    font: inherit;
+    text-align: center;
+  }
+  .tipo[aria-pressed='true'] {
+    border-color: var(--frutilla);
+    background: var(--crema);
+  }
+  .tipo strong {
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 20px;
+  }
+  .tipo small {
+    font-size: 13px;
+    color: var(--suave);
+  }
+  .codigo {
+    min-height: 64px;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .precio {
+    min-height: 52px;
+    font-size: 18px;
+    font-weight: 600;
+  }
+  .cant {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .cant strong {
+    font-size: 22px;
+    min-width: 2ch;
+    text-align: center;
+  }
+  .cant .icon-btn {
+    width: 52px;
+    height: 52px;
+  }
+  .acciones-paso {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .acciones-paso .btn {
+    flex: 1;
+    min-width: 140px;
+  }
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .caja-barra .btn {
+    border-color: var(--crema);
+    color: var(--crema);
+  }
+  [hidden] {
+    display: none !important;
+  }
+
+  @media (min-width: 901px) {
+    .caja-barra,
+    .sheet {
+      display: none;
+    }
+  }
+  @media (max-width: 900px) {
+    .venta {
+      grid-template-columns: 1fr;
+      padding-bottom: 84px;
+    }
+    .venta-ticket {
+      display: none;
+    }
+    .paso-txt {
+      display: none;
+    }
+    .paso[aria-current='true'] .paso-txt {
+      display: inline;
+    }
+  }
+</style>

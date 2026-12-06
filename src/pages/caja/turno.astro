@@ -1,0 +1,187 @@
+---
+import CajaLayout from '../../layouts/CajaLayout.astro';
+import Icono from '../../components/Icono.astro';
+import { turnos, tickets, totalTicket, ticketPorEmprendimiento, pesos, fechaCorta } from '../../data/datos';
+
+const turno = turnos.find((t) => t.estado === 'Abierto')!;
+
+// Los tickets del turno salen de los tickets cargados: mismo vendedor y mismo día
+// de apertura. `turno.tickets`/`turno.total` de datos.ts no cuadran con esa lista,
+// así que los números visibles se calculan de los tickets que se muestran.
+const delTurno = tickets.filter(
+  (t) => t.vendedor === turno.vendedor && t.fecha.slice(0, 10) === turno.apertura.slice(0, 10),
+);
+const totalTurno = delTurno.reduce((suma, t) => suma + totalTicket(t), 0);
+
+const porMedio = [...new Set(delTurno.map((t) => t.medio))].map((medio) => {
+  const lista = delTurno.filter((t) => t.medio === medio);
+  return {
+    medio,
+    tickets: lista.length,
+    total: lista.reduce((suma, t) => suma + totalTicket(t), 0),
+  };
+});
+---
+
+<CajaLayout titulo="Mi turno" volver="/caja/venta">
+  <span class="ejemplo">Datos de ejemplo</span>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Turno abierto</h2>
+      <span class="estado ok">Abierto</span>
+    </div>
+    <p class="muted" style="margin:0;font-size:14px">
+      {turno.vendedor} · inicio {fechaCorta(turno.apertura)}
+    </p>
+  </section>
+
+  <div class="kpis">
+    <section class="panel kpi">
+      <span>Ventas del turno</span>
+      <strong>{delTurno.length}</strong>
+      <small>tickets cobrados</small>
+    </section>
+    <section class="panel kpi">
+      <span>Total del turno</span>
+      <strong>{pesos(totalTurno)}</strong>
+      <small>suma de los tickets</small>
+    </section>
+  </div>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Total por medio de pago</h2>
+    </div>
+    <div class="ticket">
+      {
+        porMedio.map((m) => (
+          <div class="ticket-linea">
+            <span>
+              {m.medio}
+              <small>{m.tickets} {m.tickets === 1 ? 'ticket' : 'tickets'}</small>
+            </span>
+            <span>{pesos(m.total)}</span>
+          </div>
+        ))
+      }
+    </div>
+    <div class="ticket-pie">
+      <span>Total</span>
+      <strong>{pesos(totalTurno)}</strong>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Tickets del turno</h2>
+      <a href="/caja/venta">Vender</a>
+    </div>
+    {
+      delTurno.length === 0 ? (
+        <div class="vacio">
+          <Icono nombre="ventas" tamano={40} />
+          <h3>Todavía no hay ventas en este turno</h3>
+          <p>Cada ticket que cobres aparece acá.</p>
+        </div>
+      ) : (
+        delTurno.map((t) => (
+          <div class="lista-item">
+            <span class="txt">
+              <strong>Ticket #{t.numero}</strong>
+              <small>
+                {fechaCorta(t.fecha)} · {t.medio} · {ticketPorEmprendimiento(t).length} marcas
+              </small>
+            </span>
+            <strong>{pesos(totalTicket(t))}</strong>
+          </div>
+        ))
+      )
+    }
+  </section>
+
+  <div class="acciones-turno">
+    <a class="btn" href="/caja/venta">Seguir vendiendo</a>
+    <button class="btn btn-rojo" type="button" data-accion="cerrar">Cerrar turno</button>
+  </div>
+
+  <div class="velo" data-velo data-total={totalTurno} hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="titulo-cerrar">
+      <h2 id="titulo-cerrar">¿Cerrar el turno?</h2>
+      <div class="ticket">
+        <div class="ticket-linea"><span>Ventas</span><span>{delTurno.length}</span></div>
+        {
+          porMedio.map((m) => (
+            <div class="ticket-linea" data-subtotal={m.total}>
+              <span>{m.medio}</span>
+              <span>{pesos(m.total)}</span>
+            </div>
+          ))
+        }
+      </div>
+      <div class="ticket-pie">
+        <span>Total</span>
+        <strong>{pesos(totalTurno)}</strong>
+      </div>
+      <p class="muted" style="margin:0;font-size:13px">
+        Después de cerrarlo no se puede reabrir: se abre un turno nuevo.
+      </p>
+      <div class="acciones">
+        <button class="btn" type="button" data-accion="cancelar">Cancelar</button>
+        <button class="btn btn-rojo" type="button" data-accion="confirmar">Cerrar turno</button>
+      </div>
+    </div>
+  </div>
+</CajaLayout>
+
+<script>
+  const velo = document.querySelector('[data-velo]') as HTMLElement | null;
+
+  document.addEventListener('click', (e) => {
+    const el = (e.target as HTMLElement).closest<HTMLElement>('[data-accion]');
+    if (!el || !velo) return;
+    if (el.dataset.accion === 'cerrar') velo.hidden = false;
+    else if (el.dataset.accion === 'cancelar') velo.hidden = true;
+    else if (el.dataset.accion === 'confirmar') location.href = '/caja';
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && velo) velo.hidden = true;
+  });
+
+  // Self-check del resumen del cierre: los subtotales por medio suman el total del turno.
+  if (import.meta.env.DEV) {
+    const filas = [...document.querySelectorAll<HTMLElement>('[data-velo] [data-subtotal]')];
+    const suma = filas.reduce((s, f) => s + Number(f.dataset.subtotal), 0);
+    console.assert(filas.length > 0, 'self-check: el cierre tiene medios de pago');
+    console.assert(suma === Number(velo?.dataset.total), 'self-check: los medios suman el total del turno');
+  }
+</script>
+
+<style>
+  .kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .kpi strong {
+    font-size: 26px;
+  }
+  .acciones-turno {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .acciones-turno .btn {
+    flex: 1;
+    min-width: 150px;
+  }
+  .velo .ticket-pie {
+    padding-top: 0;
+    border-top: none;
+  }
+  .velo .ticket-pie strong {
+    font-size: 26px;
+  }
+  [hidden] {
+    display: none !important;
+  }
+</style>
