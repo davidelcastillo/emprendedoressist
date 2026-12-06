@@ -49,7 +49,7 @@ Navegación por rol (sidebar desktop / tabbar mobile):
 
 | Emprendedor | Caja | Administración |
 | --- | --- | --- |
-| Panel · Productos · Movimientos · Ventas · (Avisos en menú de usuario) | Sin tabbar en venta; header con Turno y "Mi turno" | Panel · Emprendedores · Ventas · Auditoría · Liquidaciones · (Turnos en sidebar, en mobile dentro de "Más") |
+| Panel · Productos · Movimientos · Ventas · (Avisos en menú de usuario) | Sin tabbar en venta; header con Turno y "Mi turno" | Panel · Emprendedores · Ventas · Auditoría · Liquidaciones · (Turnos solo en sidebar y, en mobile, desde el acceso del header) |
 
 FAB mobile: Emprendedor → "Nuevo producto". Administración → ninguno (o "Nuevo emprendedor" en su listado).
 
@@ -85,7 +85,7 @@ Centrado sobre crema: marca, email, contraseña, "Ingresar" (`.btn-primary.btn-b
 
 ### 4.3 Caja
 
-**Abrir turno `/caja`** — "Hola, [Vendedor]". Fecha/hora. Botón grande "Abrir turno" [supuesto: sin monto de caja inicial]. Si hay turno abierto: "Seguir vendiendo".
+**Abrir turno `/caja`** — "Hola, [Vendedor]". Fecha/hora. Botón grande "Abrir turno" [supuesto: sin monto de caja inicial]. Si hay turno abierto: "Seguir vendiendo". El header del layout muestra siempre "Turno de [Nombre] · desde 09:12" (STYLE §5.3), incluso en este estado inicial.
 
 **Venta guiada `/caja/venta`** (layout STYLE §5.3). Los 4 pasos de la propuesta:
 1. **Emprendimiento:** selector con buscador y "últimos usados".
@@ -141,10 +141,11 @@ src/
     CajaLayout.astro     ← header de turno, sin tabbar
     PlainLayout.astro    ← portada y login
   components/            ← solo los que se repiten (Kpi, Estado, Ticket, FilaMovimiento, Stepper…)
-  data/                  ← datos de ejemplo
-  scripts/               ← JS vanilla mínimo (toggles, stepper, bottom sheet, toasts)
+  data/                  ← datos de ejemplo (marca, roles, sesión, navegación, datos del local)
   pages/                 ← rutas de §3
 ```
+
+JS mínimo: vive en un bloque `<script>` de la página que lo necesita (stepper de la venta, bottom sheet, modal de ajuste, toasts). No hay carpeta `scripts/` ni estado compartido entre páginas. `src/pages/favicon.ico.ts` genera el isotipo genérico para que el navegador no pida un favicon inexistente.
 
 Rutas dinámicas (`[id]`) se resuelven con 1 ejemplo estático; no hace falta generar todas.
 
